@@ -3,11 +3,9 @@ import Link from "next/link";
 import { IconHistory } from "@tabler/icons-react";
 import { SectionHeading } from "@/comps/layouts/SectionHeading";
 import { useNotification } from "@/comps/noti/notiComp";
-import { draftExpiresAt } from "@/utils/entryDraft";
+import { draftSavedAtText } from "@/utils/entryDraft";
 import { EntryDraft } from "@/utils/interface/entryDraft.types";
 import { EntrySteps } from "./EntrySteps";
-
-const timeText = (d: Date) => d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
 
 interface EntryHeaderProps {
     draft: EntryDraft;
@@ -40,7 +38,7 @@ export function EntryHeader({ draft, crumb, title, step, restored, onClear }: En
                 </div>
                 <div className="flex items-center gap-3 text-[13px] text-[#6B6B6B]">
                     <span>
-                        บันทึกในเครื่องแล้ว {timeText(new Date(draft.updated_at))} · เก็บถึง {timeText(draftExpiresAt(draft))}
+                        บันทึกในเครื่องแล้ว {draftSavedAtText(draft)}
                     </span>
                     <button
                         type="button"
@@ -56,7 +54,7 @@ export function EntryHeader({ draft, crumb, title, step, restored, onClear }: En
                 <div className="flex gap-2.5 items-start bg-[#EEF4FD] rounded-[10px] px-4 py-3 text-[14px] leading-[22px] text-[#1F4F9E]">
                     <IconHistory size={18} className="shrink-0 mt-0.5" />
                     <span>
-                        กู้คืนข้อมูลที่กรอกค้างไว้แล้ว · ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น และหายเองถ้าไม่ได้แก้ไขเกิน 3 ชั่วโมง
+                        กู้คืนข้อมูลที่กรอกค้างไว้แล้ว · ข้อมูลอยู่ในเบราว์เซอร์นี้เท่านั้น และเก็บไว้จนกว่าจะกดล้างค่า
                         ยังไม่ถูกส่งเข้าฐานข้อมูลจนกว่าจะกดส่งในขั้น Review
                     </span>
                 </div>

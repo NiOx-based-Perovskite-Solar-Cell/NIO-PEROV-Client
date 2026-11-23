@@ -4,9 +4,8 @@ import { PaperDetail } from "@/utils/interface/paper.types";
 import { getDevice, getPaperDetail } from "@/utils/api/paper";
 
 // เก็บข้อมูลที่กรอกค้างไว้ใน localStorage: รีเฟรช / ปิดแท็บแล้วไม่หาย
-// หมดอายุเมื่อไม่ได้แก้ไขเกิน 3 ชั่วโมง (นับจากแก้ล่าสุด)
+// ไม่มีวันหมดอายุ - อยู่จนกว่าจะกดล้างค่า หรือส่งเข้าฐานข้อมูลในขั้น Review
 const PREFIX = "nio-perov:entry-draft:";
-export const DRAFT_TTL_MS = 3 * 60 * 60 * 1000;
 
 // key ของ draft: "new" = paper ใหม่, ไม่งั้นเป็น paper_id ที่กำลังแก้
 export const NEW_DRAFT_KEY = "new";
@@ -32,10 +31,14 @@ export const emptyDraft = (paperId: string | null = null): EntryDraft => ({
     updated_at: new Date().toISOString(),
 });
 
-export const draftExpiresAt = (draft: EntryDraft) =>
-    new Date(Date.parse(draft.updated_at) + DRAFT_TTL_MS);
-
-const isExpired = (draft: EntryDraft) => draftExpiresAt(draft).getTime() <= Date.now();
+// เวลาที่แก้ล่าสุด เช่น "23 พ.ย. 18:14" (draft อาจค้างไว้หลายวัน จึงแสดงวันที่ด้วย)
+export const draftSavedAtText = (draft: EntryDraft) =>
+    new Date(draft.updated_at).toLocaleString("th-TH", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 
 // localStorage อาจใช้ไม่ได้ (private mode, ถูกบล็อก) - ทุกจุดจึงห่อ try/catch แล้วทำงานต่อแบบไม่เก็บ
 export function loadDraft(key: string): EntryDraft | null {
@@ -43,7 +46,7 @@ export function loadDraft(key: string): EntryDraft | null {
         const raw = localStorage.getItem(PREFIX + key);
         if (!raw) return null;
         const draft = JSON.parse(raw) as EntryDraft;
-        if (draft.version !== 1 || isExpired(draft)) {
+        if (draft.version !== 1) {
             localStorage.removeItem(PREFIX + key);
             return null;
         }
@@ -69,7 +72,7 @@ export function clearDraft(key: string) {
     }
 }
 
-// draft ที่ยังไม่หมดอายุทั้งหมด (ลบอันที่หมดอายุทิ้งไปด้วย)
+// draft ทั้งหมดที่กรอกค้างไว้ในเบราว์เซอร์นี้
 export function listDrafts(): { key: string; draft: EntryDraft }[] {
     const result: { key: string; draft: EntryDraft }[] = [];
     try {
@@ -103,7 +106,7 @@ export function useEntryDraft(key: string, fallback?: () => EntryDraft) {
         if (draft && dirty) saveDraft(key, draft);
     }, [key, draft, dirty]);
 
-    // แก้ draft (ต่ออายุ 3 ชั่วโมงทุกครั้ง)
+    // แก้ draft (อัปเดตเวลาแก้ล่าสุด)
     const update = (fn: (prev: EntryDraft) => EntryDraft) => {
         setDirty(true);
         setDraft((prev) => (prev ? { ...fn(prev), updated_at: new Date().toISOString() } : prev));

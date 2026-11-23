@@ -120,5 +120,5 @@ export interface EntryDraft {
     };
     architecture: Architecture | null;
     samples: DraftSample[];
-    updated_at: string; // ISO - หมดอายุหลังจากนี้ DRAFT_TTL_MS
+    updated_at: string; // ISO - เวลาที่แก้ล่าสุด
 }

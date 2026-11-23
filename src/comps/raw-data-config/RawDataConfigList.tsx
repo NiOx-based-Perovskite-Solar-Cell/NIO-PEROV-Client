@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { listDrafts, draftExpiresAt } from "@/utils/entryDraft";
+import { listDrafts, draftSavedAtText } from "@/utils/entryDraft";
 import Link from "next/link";
 import { IconPlus, IconSearch, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { SectionHeading } from "@/comps/layouts/SectionHeading";
@@ -42,12 +42,12 @@ const draftsSnapshot = () =>
         key,
         doi: draft.paper.doi,
         samples: draft.samples.length,
-        expires_at: draftExpiresAt(draft).toISOString(),
+        saved_at: draftSavedAtText(draft),
     })));
 
 function PendingDrafts() {
     const snapshot = useSyncExternalStore(subscribeStorage, draftsSnapshot, () => "[]");
-    const drafts: { key: string; doi: string; samples: number; expires_at: string }[] = useMemo(
+    const drafts: { key: string; doi: string; samples: number; saved_at: string }[] = useMemo(
         () => JSON.parse(snapshot),
         [snapshot],
     );
@@ -60,8 +60,7 @@ function PendingDrafts() {
                 <div key={d.key} className="flex flex-wrap gap-x-3 gap-y-1 items-center">
                     <span className="font-mono">{d.doi || "(ยังไม่ใส่ DOI)"}</span>
                     <span>
-                        {d.key === "new" ? "paper ใหม่" : "แก้ paper เดิม"} · {d.samples} samples · เก็บถึง{" "}
-                        {new Date(d.expires_at).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}
+                        {d.key === "new" ? "paper ใหม่" : "แก้ paper เดิม"} · {d.samples} samples · แก้ล่าสุด {d.saved_at}
                     </span>
                     <Link href={`/dashboard/raw-data/${d.key}`} className="font-semibold text-[#2F6FDB] hover:text-[#1F55B0]">
                         กรอกต่อ →
