@@ -1,10 +1,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import AuthLayout, { GoogleButton, AUTH_COLORS, getGoogleLoginUrl } from "@/comps/layouts/AuthLayout";
+import { useT } from "@/i18n/LanguageContext";
 
 // Sign-up is the same Google flow as login: the first sign-in creates the account (role = user)
 export default function RegisterPage() {
     const [loading, setLoading] = useState(false);
+    const { t } = useT();
 
     const handleGoogleRegister = () => {
         setLoading(true);
@@ -13,29 +15,29 @@ export default function RegisterPage() {
 
     return (
         <AuthLayout
-            title="สร้างบัญชีใหม่ | NIO-PEROV"
+            title={`${t("Create account")} | NIO-PEROV`}
             eyebrow="NiOx-based Perovskite Solar Cell Database"
             heading={
                 <>
-                    Create{" "}
+                    {t("Create")}{" "}
                     <em className="italic font-normal" style={{ color: AUTH_COLORS.accent }}>
-                        account
+                        {t("account")}
                     </em>
                 </>
             }
-            subtitle="สมัครสมาชิกเพื่อเริ่มจัดเก็บและจัดการข้อมูลงานวิจัย"
+            subtitle={t("Sign up to start storing and managing your research data")}
             footer={
                 <>
-                    มีบัญชีผู้ใช้อยู่แล้ว?{" "}
+                    {t("Already have an account?")}{" "}
                     <Link href="/login" className="font-medium underline underline-offset-2" style={{ color: AUTH_COLORS.accent }}>
-                        เข้าสู่ระบบ
+                        {t("Sign in")}
                     </Link>
                 </>
             }
         >
             <div className="flex flex-col gap-4">
                 <GoogleButton onClick={handleGoogleRegister} disabled={loading}>
-                    {loading ? "กำลังไปที่ Google..." : "สมัครด้วย Google"}
+                    {loading ? t("Redirecting to Google...") : t("Sign up with Google")}
                 </GoogleButton>
             </div>
         </AuthLayout>

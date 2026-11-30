@@ -5,16 +5,19 @@ import { useRouter } from "next/router";
 import { IconSearch, IconLogout, IconLayoutDashboard } from "@tabler/icons-react";
 import { NioPerovLogo, NIO_PEROV_COLORS } from "./NioPerovLogo";
 import { decodeToken, removeToken } from "@/utils/authToken";
+import { useT } from "@/i18n/LanguageContext";
+import { LanguageToggle } from "./LanguageToggle";
 
 const NAV_ITEMS = [
     { label: "Visualize", route: "/visualize" },
     { label: "Methods", route: "/methods" },
     { label: "Raw Data", route: "/raw-data" },
-    { label: "Feature Data", route: "/feature-data" },
+    // { label: "Feature Data", route: "/feature-data" },
 ];
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
+    const { t } = useT();
     const [username, setUsername] = useState("");
     const [search, setSearch] = useState("");
     const [menuOpen, setMenuOpen] = useState(false);
@@ -78,6 +81,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                         </nav>
 
                         <div className="flex items-center gap-5 shrink-0">
+                            <LanguageToggle />
                             <div className="relative">
                                 <IconSearch
                                     size={14}
@@ -87,7 +91,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search ..."
+                                    placeholder={t("Search ...")}
                                     className="text-[13px] rounded-md pl-8 pr-3 py-1.5 outline-none border w-44"
                                     style={{ borderColor: NIO_PEROV_COLORS.border, color: NIO_PEROV_COLORS.ink }}
                                 />
@@ -126,7 +130,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                                                 style={{ color: NIO_PEROV_COLORS.errorText }}
                                             >
                                                 <IconLogout size={15} />
-                                                ออกจากระบบ
+                                                {t("Sign out")}
                                             </button>
                                         </div>
                                     )}
@@ -138,7 +142,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
                                     className="text-[13.5px] font-medium cursor-pointer"
                                     style={{ color: NIO_PEROV_COLORS.ink }}
                                 >
-                                    Sign in
+                                    {t("Sign in")}
                                 </button>
                             )}
                         </div>

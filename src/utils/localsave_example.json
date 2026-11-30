@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "paper_id": null,
+  "paper": {
+    "doi": "10.1002/smtd.202200787",
+    "title": "Interface Engineering of NiOx Hole Transport Layer for Efficient Inverted Perovskite Solar Cells",
+    "journal": "Small Methods",
+    "year": "2022"
+  },
+  "architecture": "pin",
+  "samples": [
+    {
+      "key": "s-m3k2x9-0",
+      "label": "Control (NiOx)",
+      "is_control": true,
+      "layers": [
+        {
+          "position": 1,
+          "sub_order": 0,
+          "role": "anode",
+          "material_id": 1,
+          "material_name": "ITO",
+          "thickness_nm": null,
+          "thickness_min_nm": null,
+          "thickness_max_nm": null,
+          "thickness_unreported": true,
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 2,
+              "process_type_code": "SONICATE",
+              "scope": "layer",
+              "description": "detergent, DI water, acetone, IPA",
+              "params": [
+                { "param": "duration", "value": 15, "qualifier": "=", "unit": "min" }
+              ]
+            },
+            {
+              "step_order": 2,
+              "process_type_id": 4,
+              "process_type_code": "UV_OZONE",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "duration", "value": 15, "qualifier": "=", "unit": "min" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 2,
+          "sub_order": 0,
+          "role": "htl",
+          "material_id": 12,
+          "material_name": "NiOx",
+          "thickness_nm": 20,
+          "thickness_min_nm": null,
+          "thickness_max_nm": null,
+          "thickness_unit": "nm",
+          "solvent": {
+            "basis": "v/v",
+            "components": [
+              { "material_id": 85, "material_name": "H2O", "ratio": 1 }
+            ]
+          },
+          "ingredients": [
+            { "material_id": 40, "material_name": "NiOx nanoparticles", "role": "nanoparticle", "amount": 20, "unit": "mg/mL" }
+          ],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 7,
+              "process_type_code": "SPIN_COAT",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "spin_speed", "value": 4000, "qualifier": "=", "unit": "rpm" },
+                { "param": "duration", "value": 30, "qualifier": "=", "unit": "s" }
+              ]
+            },
+            {
+              "step_order": 2,
+              "process_type_id": 19,
+              "process_type_code": "ANNEAL",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "temperature", "value": 150, "qualifier": "=", "unit": "°C" },
+                { "param": "duration", "value": 10, "qualifier": "=", "unit": "min" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 3,
+          "sub_order": 0,
+          "role": "htl_treatment",
+          "ingredients": [],
+          "process_steps": []
+        },
+        {
+          "position": 4,
+          "sub_order": 0,
+          "role": "psk",
+          "material_id": null,
+          "material_name": "Cs0.05MA0.05FA0.9PbI3",
+          "composition": [
+            { "site": "A", "ion": "Cs", "fraction": 0.05 },
+            { "site": "A", "ion": "MA", "fraction": 0.05 },
+            { "site": "A", "ion": "FA", "fraction": 0.9 },
+            { "site": "B", "ion": "Pb", "fraction": 1 },
+            { "site": "X", "ion": "I", "fraction": 3 }
+          ],
+          "composition_manual": false,
+          "thickness_nm": null,
+          "thickness_min_nm": 500,
+          "thickness_max_nm": 550,
+          "thickness_unit": "nm",
+          "solvent": {
+            "basis": "v/v",
+            "components": [
+              { "material_id": 80, "material_name": "DMF", "ratio": 4 },
+              { "material_id": 81, "material_name": "DMSO", "ratio": 1 }
+            ]
+          },
+          "ingredients": [
+            { "material_id": 30, "material_name": "PbI2", "role": "precursor", "amount": 1.5, "unit": "M" },
+            { "material_id": 31, "material_name": "FAI", "role": "precursor", "amount": 1.35, "unit": "M" },
+            { "material_id": 32, "material_name": "MACl", "role": "additive", "amount": 10, "unit": "mg/mL" },
+            { "material_id": 82, "material_name": "Chlorobenzene", "role": "antisolvent", "amount": 150, "unit": "μL" }
+          ],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 7,
+              "process_type_code": "SPIN_COAT",
+              "scope": "layer",
+              "description": "two-step: 1000 rpm 10 s, then 5000 rpm 30 s",
+              "params": [
+                { "param": "spin_speed", "value": 5000, "qualifier": "=", "unit": "rpm" },
+                { "param": "duration", "value": 30, "qualifier": "=", "unit": "s" }
+              ]
+            },
+            {
+              "step_order": 2,
+              "process_type_id": 13,
+              "process_type_code": "ANTISOLVENT",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "drip_time", "value": 15, "qualifier": "=", "unit": "s" },
+                { "param": "volume", "value": 150, "qualifier": "=", "unit": "μL" }
+              ]
+            },
+            {
+              "step_order": 3,
+              "process_type_id": 19,
+              "process_type_code": "ANNEAL",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "temperature", "value_min": 100, "value_max": 150, "qualifier": "=", "unit": "°C" },
+                { "param": "duration", "value": 30, "qualifier": "=", "unit": "min" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 5,
+          "sub_order": 0,
+          "role": "psk_treatment",
+          "ingredients": [],
+          "process_steps": []
+        },
+        {
+          "position": 6,
+          "sub_order": 0,
+          "role": "etl",
+          "material_id": 50,
+          "material_name": "C60",
+          "thickness_nm": 25,
+          "thickness_unit": "nm",
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 14,
+              "process_type_code": "THERMAL_EVAP",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "rate", "value": 0.2, "qualifier": "=", "unit": "Å/s" },
+                { "param": "pressure", "value": 0.0001, "qualifier": "=", "unit": "Pa" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 7,
+          "sub_order": 0,
+          "role": "etl_treatment",
+          "material_id": 51,
+          "material_name": "BCP",
+          "thickness_nm": 6,
+          "thickness_unit": "nm",
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 14,
+              "process_type_code": "THERMAL_EVAP",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "rate", "value": 0.1, "qualifier": "=", "unit": "Å/s" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 8,
+          "sub_order": 0,
+          "role": "cathode",
+          "material_id": 3,
+          "material_name": "Ag",
+          "thickness_nm": 100,
+          "thickness_unit": "nm",
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 14,
+              "process_type_code": "THERMAL_EVAP",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "rate", "value": 1, "qualifier": "=", "unit": "Å/s" }
+              ]
+            }
+          ]
+        }
+      ],
+      "measurements": [
+        { "property_id": 1, "property_code": "PCE", "statistic": "champion", "scan": "RS", "value": 21.2, "error": null, "unit": "%" },
+        { "property_id": 3, "property_code": "Voc", "statistic": "champion", "scan": "RS", "value": 1.11, "error": null, "unit": "V" },
+        { "property_id": 4, "property_code": "Jsc", "statistic": "champion", "scan": "RS", "value": 23.9, "error": null, "unit": "mA/cm²" },
+        { "property_id": 7, "property_code": "FF", "statistic": "champion", "scan": "RS", "value": 80.0, "error": null, "unit": "%" },
+        { "property_id": 1, "property_code": "PCE", "statistic": "champion", "scan": "FS", "value": 20.6, "error": null, "unit": "%" },
+        { "property_id": 1, "property_code": "PCE", "statistic": "average", "scan": "NA", "value": 20.1, "error": 0.6, "unit": "%" },
+        { "property_id": 30, "property_code": "bandgap", "statistic": "single", "scan": "NA", "value": 1.55, "error": null, "unit": "eV" }
+      ],
+      "stability_tests": [
+        {
+          "atmosphere": "N2",
+          "light": "1-sun",
+          "mode": "MPPT",
+          "isos_code": "ISOS-L-1",
+          "encapsulated": false,
+          "temperature_c": 25,
+          "rh_pct": null,
+          "rh_min_pct": null,
+          "rh_max_pct": null,
+          "duration_h": 500,
+          "retention_pct": 82,
+          "t80_h": null
+        }
+      ]
+    },
+    {
+      "key": "s-m3k2x9-1",
+      "label": "NiOx + Me-4PACz",
+      "is_control": false,
+      "copied_from_key": "s-m3k2x9-0",
+      "layers": [
+        {
+          "position": 1,
+          "sub_order": 0,
+          "role": "anode",
+          "material_id": 1,
+          "material_name": "ITO",
+          "thickness_unreported": true,
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": []
+        },
+        {
+          "position": 2,
+          "sub_order": 0,
+          "role": "htl",
+          "material_id": 12,
+          "material_name": "NiOx",
+          "thickness_nm": 20,
+          "thickness_unit": "nm",
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": []
+        },
+        {
+          "position": 3,
+          "sub_order": 0,
+          "role": "htl_treatment",
+          "material_id": 60,
+          "material_name": "Me-4PACz",
+          "thickness_nm": null,
+          "thickness_unreported": true,
+          "solvent": {
+            "basis": "v/v",
+            "components": [
+              { "material_id": 83, "material_name": "Ethanol", "ratio": 1 }
+            ]
+          },
+          "ingredients": [
+            { "material_id": 60, "material_name": "Me-4PACz", "role": "sam", "amount": 0.5, "unit": "mg/mL" }
+          ],
+          "process_steps": [
+            {
+              "step_order": 1,
+              "process_type_id": 7,
+              "process_type_code": "SPIN_COAT",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "spin_speed", "value": 3000, "qualifier": "=", "unit": "rpm" },
+                { "param": "duration", "value": 30, "qualifier": "=", "unit": "s" }
+              ]
+            },
+            {
+              "step_order": 2,
+              "process_type_id": 19,
+              "process_type_code": "ANNEAL",
+              "scope": "layer",
+              "description": null,
+              "params": [
+                { "param": "temperature", "value": 100, "qualifier": "=", "unit": "°C" },
+                { "param": "duration", "value": 10, "qualifier": "=", "unit": "min" }
+              ]
+            }
+          ]
+        },
+        {
+          "position": 4,
+          "sub_order": 0,
+          "role": "psk",
+          "material_id": null,
+          "material_name": "Cs0.05MA0.05FA0.9PbI3",
+          "composition": [
+            { "site": "A", "ion": "Cs", "fraction": 0.05 },
+            { "site": "A", "ion": "MA", "fraction": 0.05 },
+            { "site": "A", "ion": "FA", "fraction": 0.9 },
+            { "site": "B", "ion": "Pb", "fraction": 1 },
+            { "site": "X", "ion": "I", "fraction": 3 }
+          ],
+          "composition_manual": false,
+          "thickness_min_nm": 500,
+          "thickness_max_nm": 550,
+          "thickness_unit": "nm",
+          "solvent": null,
+          "ingredients": [],
+          "process_steps": []
+        },
+        { "position": 5, "sub_order": 0, "role": "psk_treatment", "ingredients": [], "process_steps": [] },
+        { "position": 6, "sub_order": 0, "role": "etl", "material_id": 50, "material_name": "C60", "thickness_nm": 25, "ingredients": [], "process_steps": [] },
+        { "position": 7, "sub_order": 0, "role": "etl_treatment", "material_id": 51, "material_name": "BCP", "thickness_nm": 6, "ingredients": [], "process_steps": [] },
+        { "position": 8, "sub_order": 0, "role": "cathode", "material_id": 3, "material_name": "Ag", "thickness_nm": 100, "ingredients": [], "process_steps": [] }
+      ],
+      "measurements": [
+        { "property_id": 1, "property_code": "PCE", "statistic": "champion", "scan": "RS", "value": 23.1, "error": null, "unit": "%" },
+        { "property_id": 3, "property_code": "Voc", "statistic": "champion", "scan": "RS", "value": 1.16, "error": null, "unit": "V" },
+        { "property_id": 4, "property_code": "Jsc", "statistic": "champion", "scan": "RS", "value": 24.3, "error": null, "unit": "mA/cm²" },
+        { "property_id": 7, "property_code": "FF", "statistic": "champion", "scan": "RS", "value": 82.0, "error": null, "unit": "%" },
+        { "property_id": 1, "property_code": "PCE", "statistic": "champion", "scan": "FS", "value": 22.8, "error": null, "unit": "%" },
+        { "property_id": 1, "property_code": "PCE", "statistic": "average", "scan": "NA", "value": 22.3, "error": 0.4, "unit": "%" }
+      ],
+      "stability_tests": [
+        {
+          "atmosphere": "N2",
+          "light": "1-sun",
+          "mode": "MPPT",
+          "isos_code": "ISOS-L-1",
+          "encapsulated": false,
+          "temperature_c": 25,
+          "rh_pct": null,
+          "rh_min_pct": null,
+          "rh_max_pct": null,
+          "duration_h": 1000,
+          "retention_pct": 91,
+          "t80_h": null
+        },
+        {
+          "atmosphere": "air",
+          "light": "dark",
+          "mode": "storage",
+          "isos_code": "ISOS-D-1",
+          "encapsulated": false,
+          "temperature_c": 25,
+          "rh_pct": null,
+          "rh_min_pct": 30,
+          "rh_max_pct": 40,
+          "duration_h": 2000,
+          "retention_pct": 88,
+          "t80_h": null
+        }
+      ]
+    }
+  ],
+  "updated_at": "2026-11-23T11:14:00.000Z"
+}

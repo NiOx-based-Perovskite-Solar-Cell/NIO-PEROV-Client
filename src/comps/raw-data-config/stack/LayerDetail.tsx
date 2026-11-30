@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { IconTrash } from "@tabler/icons-react";
 import { DraftLayer, LayerRole } from "@/utils/interface/entryDraft.types";
 import { Lookups } from "@/utils/interface/lookup.types";
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
+    const { t } = useT();
     const material = lookups.materials.find((m) => m.material_id === layer.material_id);
     const lengthUnits = unitsOfQuantity(lookups.units, "length").filter((u) => u.unit_code !== "mm");
 
@@ -25,7 +27,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
     const thicknessNm = { value: layer.thickness_nm ?? null, min: layer.thickness_min_nm ?? null, max: layer.thickness_max_nm ?? null };
 
     return (
-        <section aria-label="รายละเอียด layer" className="flex-[999_1_420px] min-w-0 bg-white border border-[#ECECEC] rounded-xl p-7 flex flex-col gap-6">
+        <section aria-label={t("Layer details")} className="flex-[999_1_420px] min-w-0 bg-white border border-[#ECECEC] rounded-xl p-7 flex flex-col gap-6">
             <div className="flex flex-wrap gap-3 items-start justify-between">
                 <div className="flex flex-col gap-0.5">
                     <div className="font-mono text-[12px] text-[#6B6B6B]">
@@ -40,7 +42,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
                     onClick={onRemove}
                     className="min-h-10 px-3.5 inline-flex items-center gap-1.5 border border-[#D4D4D4] rounded-[10px] bg-white text-[14px] text-[#B23B3B] hover:bg-[#FBEAEA] cursor-pointer"
                 >
-                    <IconTrash size={16} /> ลบ layer
+                    <IconTrash size={16} /> {t("Delete layer")}
                 </button>
             </div>
 
@@ -65,7 +67,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
                             id="layer-thickness"
                             allowRange
                             disabled={layer.thickness_unreported}
-                            placeholder="450 หรือ 400-450"
+                            placeholder={t("450 or 400-450")}
                             value={mapRange(thicknessNm, (nm) => nm / factor)}
                             onChange={(r) => {
                                 const nm = mapRange(r, (v) => Math.round(v * factor));
@@ -74,7 +76,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
                             className="flex-auto min-w-0 h-11 rounded-[10px] disabled:bg-[#F5F5F5]"
                         />
                         <UnitSelect
-                            aria-label="หน่วย thickness"
+                            aria-label={t("Thickness unit")}
                             value={thicknessUnit}
                             units={lengthUnits}
                             onChange={(u) => onChange({ thickness_unit: u ?? "nm" })}
@@ -89,7 +91,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
                                 : { thickness_unreported: false })}
                             className="w-[18px] h-[18px]"
                         />
-                        paper ไม่ได้รายงาน
+                        {t("Not reported in paper")}
                     </label>
                 </div>
 
@@ -98,7 +100,7 @@ export function LayerDetail({ layer, lookups, onChange, onRemove }: Props) {
                         <PerovskiteMaterial layer={layer} materials={lookups.materials} onChange={onChange} />
                     ) : (
                         <>
-                            <label htmlFor="layer-material" className="text-[13px] font-semibold">วัสดุ (ค้นจาก dictionary)</label>
+                            <label htmlFor="layer-material" className="text-[13px] font-semibold">{t("Material (search the dictionary)")}</label>
                             <MaterialInput
                                 id="layer-material"
                                 materialId={layer.material_id}

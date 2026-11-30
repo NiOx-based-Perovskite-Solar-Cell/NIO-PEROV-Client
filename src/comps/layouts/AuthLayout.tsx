@@ -2,6 +2,7 @@ import Head from "next/head";
 import React, { useState } from "react";
 import { IconEye, IconEyeOff } from "@tabler/icons-react";
 import { NioPerovLogo, NIO_PEROV_COLORS } from "./NioPerovLogo";
+import { LanguageToggle } from "./LanguageToggle";
 
 export const AUTH_COLORS = NIO_PEROV_COLORS;
 
@@ -29,8 +30,9 @@ export default function AuthLayout({ title, eyebrow, heading, subtitle, children
 
             <div className="min-h-screen flex flex-col" style={{ backgroundColor: AUTH_COLORS.bg }}>
                 <header className="border-b" style={{ borderColor: AUTH_COLORS.border }}>
-                    <div className="max-w-6xl mx-auto px-6 h-20 flex items-center">
+                    <div className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
                         <NioPerovLogo size="lg" />
+                        <LanguageToggle />
                     </div>
                 </header>
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { DraftSample } from "@/utils/interface/entryDraft.types";
 
 export const sampleTitle = (s: DraftSample, i: number) =>
@@ -13,8 +14,9 @@ interface SampleTabsProps {
 
 /** แท็บเลือก sample ในขั้นที่กรอกทีละ sample (Device stack, Results) */
 export function SampleTabs({ samples, activeKey, onSelect, badge }: SampleTabsProps) {
+    const { t } = useT();
     return (
-        <div role="tablist" aria-label="เลือก sample" className="self-start flex flex-wrap gap-1 bg-[#EFEFEF] p-1 rounded-[10px]">
+        <div role="tablist" aria-label={t("Select sample")} className="self-start flex flex-wrap gap-1 bg-[#EFEFEF] p-1 rounded-[10px]">
             {samples.map((s, i) => {
                 const active = s.key === activeKey;
                 return (

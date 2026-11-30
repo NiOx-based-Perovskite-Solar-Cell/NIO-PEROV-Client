@@ -1,4 +1,5 @@
 import React, { useId, useState } from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { Material, Unit } from "@/utils/interface/lookup.types";
 import { Range, formatRange, parseRange } from "./stack";
 
@@ -56,6 +57,7 @@ export function MaterialInput({ materialId, materialName, materials, onChange, c
     onChange: (v: { material_id: number | null; material_name: string | null }) => void;
     className?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
+    const { t } = useT();
     const listId = useId();
     const shown = materialName ?? materials.find((m) => m.material_id === materialId)?.name ?? "";
     const unknown = shown.trim() !== "" && !materialId;
@@ -77,7 +79,7 @@ export function MaterialInput({ materialId, materialName, materials, onChange, c
             <datalist id={listId}>
                 {materials.map((m) => <option key={m.material_id} value={m.name}>{m.category ?? ""}</option>)}
             </datalist>
-            {unknown && <span className="text-[12px] text-[#9A450C]">ไม่พบใน dictionary · ต้องเพิ่มวัสดุนี้ในฐานข้อมูลก่อนส่ง</span>}
+            {unknown && <span className="text-[12px] text-[#9A450C]">{t("Not in the dictionary · add this material to the database before submitting")}</span>}
         </div>
     );
 }

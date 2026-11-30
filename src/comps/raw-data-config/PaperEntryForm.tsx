@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { IconAlertTriangle, IconCheck, IconPlus } from "@tabler/icons-react";
 import { useNotification } from "@/comps/noti/notiComp";
+import { useT } from "@/i18n/LanguageContext";
 import { DraftLoading, EntryHeader } from "./EntryHeader";
 import { SamplesTable } from "./SamplesTable";
 import { fetchCrossref, searchPapers } from "@/utils/api/paper";
@@ -48,6 +49,7 @@ interface PaperEntryFormProps {
 export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
     const router = useRouter();
     const { showNotification } = useNotification();
+    const { t } = useT();
 
     const { draft, update, clear, restored, loadError, basePath } = useEntryDraftPage(paperId);
 
@@ -93,7 +95,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
         try {
             const meta = await fetchCrossref(normalizedDoi);
             if (!meta) {
-                showNotification("ไม่พบ DOI", "Crossref ไม่มีข้อมูลของ DOI นี้ กรอกเองได้", "error");
+                showNotification(t("DOI not found"), t("Crossref has no record for this DOI. You can fill in the details manually."), "error");
                 return;
             }
             setPaper({
@@ -102,7 +104,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                 year: meta.year ? String(meta.year) : "",
             });
         } catch {
-            showNotification("ดึงข้อมูลไม่สำเร็จ", "เชื่อมต่อ Crossref ไม่ได้", "error");
+            showNotification(t("Lookup failed"), t("Could not connect to Crossref"), "error");
         } finally {
             setFetchingCrossref(false);
         }
@@ -115,15 +117,15 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
 
     const handleNext = () => {
         if (!normalizedDoi.startsWith("10.")) {
-            showNotification("DOI ไม่ถูกต้อง", "DOI ต้องขึ้นต้นด้วย 10.", "error");
+            showNotification(t("Invalid DOI"), t("A DOI must start with 10."), "error");
             return;
         }
         if (doiChecked?.duplicate) {
-            showNotification("DOI ซ้ำ", "มี paper นี้ในฐานข้อมูลแล้ว", "error");
+            showNotification(t("Duplicate DOI"), t("This paper is already in the database"), "error");
             return;
         }
         if (draft.samples.length === 0) {
-            showNotification("ยังไม่มี sample", "เพิ่ม sample อย่างน้อย 1 อัน", "error");
+            showNotification(t("No samples"), t("Add at least one sample"), "error");
             return;
         }
         router.push(`${basePath}/stack`);
@@ -133,7 +135,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
         <div className="flex flex-col gap-6 text-[#1F1F1F] max-w-[1080px]">
             <EntryHeader
                 draft={draft}
-                crumb={paperId ? "แก้ไข paper" : "เพิ่ม paper"}
+                crumb={paperId ? t("Edit paper") : t("Add paper")}
                 title={{ base: paperId ? "Edit " : "New ", accent: "Entry" }}
                 step={[0, 1]}
                 restored={restored}
@@ -145,7 +147,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                 <div className="flex flex-col gap-1">
                     <h2 className="m-0 text-[26px] leading-[34px] font-semibold" style={{ fontFamily: "Lora, serif" }}>Paper</h2>
                     <p className="m-0 text-[14px] leading-[22px] text-[#6B6B6B]">
-                        ใส่แค่ DOI ระบบเติมข้อมูลที่เหลือให้ และตรวจว่ามี paper นี้อยู่แล้วหรือยัง
+                        {t("Enter just the DOI. The rest is filled in for you, and we check whether the paper already exists.")}
                     </p>
                 </div>
 
@@ -165,7 +167,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                         disabled={!normalizedDoi.startsWith("10.") || fetchingCrossref}
                         className="h-11 px-[18px] rounded-[10px] border border-[#2F6FDB] bg-white text-[#2F6FDB] font-semibold text-[14px] cursor-pointer disabled:opacity-50 disabled:cursor-default"
                     >
-                        {fetchingCrossref ? "กำลังดึงข้อมูล…" : "ดึงข้อมูลจาก Crossref"}
+                        {fetchingCrossref ? t("Fetching…") : t("Fetch from Crossref")}
                     </button>
                 </div>
 
@@ -173,9 +175,9 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                     <div className="flex gap-2.5 items-start bg-[#EEF7F1] rounded-[10px] px-4 py-3 text-[14px] leading-[22px] text-[#1E6B3A]">
                         <IconCheck size={18} stroke={2.5} className="shrink-0 mt-0.5" />
                         <span>
-                            {paperId ? "DOI นี้ไม่ซ้ำกับ paper อื่น" : "ยังไม่มีในฐานข้อมูล"} ·
-                            ระบบ normalize DOI ก่อนเทียบ ดังนั้นชื่อแบบ 10_1002_advs_… ก็จะถูกจับว่าซ้ำ
-                            {normalizedDoi !== draft.paper.doi.trim() && <> (จะบันทึกเป็น <span className="font-mono">{normalizedDoi}</span>)</>}
+                            {paperId ? t("No other paper uses this DOI") : t("Not in the database yet")} ·
+                            {t("DOIs are normalized before comparing, so file-style names like 10_1002_advs_… are also caught as duplicates")}
+                            {normalizedDoi !== draft.paper.doi.trim() && <> ({t("will be saved as")} <span className="font-mono">{normalizedDoi}</span>)</>}
                         </span>
                     </div>
                 )}
@@ -183,9 +185,9 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                     <div className="flex gap-2.5 items-start bg-[#FFF4EA] rounded-[10px] px-4 py-3 text-[14px] leading-[22px] text-[#9A450C]">
                         <IconAlertTriangle size={18} stroke={2.2} className="shrink-0 mt-0.5" />
                         <span>
-                            มี paper นี้ในฐานข้อมูลแล้ว ({doiChecked.duplicate.sample_count} samples) ·{" "}
+                            {t("This paper is already in the database ({n} samples)", { n: doiChecked.duplicate.sample_count })} ·{" "}
                             <Link href={`/dashboard/raw-data/${doiChecked.duplicate.paper_id}`} className="font-semibold text-[#9A450C] underline">
-                                เปิด paper เดิม
+                                {t("Open existing paper")}
                             </Link>
                         </span>
                     </div>
@@ -238,7 +240,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                     <div className="flex flex-col gap-1">
                         <h2 className="m-0 text-[26px] leading-[34px] font-semibold" style={{ fontFamily: "Lora, serif" }}>Samples</h2>
                         <p className="m-0 text-[14px] leading-[22px] text-[#6B6B6B]">
-                            1 sample = 1 เงื่อนไขของ device · sample ใหม่คัดลอก stack มาจาก sample ที่เลือกได้
+                            {t("1 sample = 1 device condition · a new sample can copy its stack from any sample you choose")}
                         </p>
                     </div>
                     <button
@@ -247,7 +249,7 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                         className="h-11 px-[18px] rounded-[10px] bg-[#2F6FDB] hover:bg-[#1F55B0] text-white font-semibold text-[14px] inline-flex items-center gap-1.5 cursor-pointer"
                     >
                         <IconPlus size={16} stroke={2.5} />
-                        เพิ่ม sample
+                        {t("Add sample")}
                     </button>
                 </div>
                 <SamplesTable samples={draft.samples} onChange={updateSample} onRemove={removeSample} />
@@ -259,14 +261,14 @@ export function PaperEntryForm({ paperId }: PaperEntryFormProps) {
                     href="/dashboard/raw-data"
                     className="inline-flex items-center h-11 px-5 rounded-[10px] border border-[#D4D4D4] bg-white text-[#2B2B2B] text-[14px]"
                 >
-                    พักไว้แล้วออก
+                    {t("Save draft and exit")}
                 </Link>
                 <button
                     type="button"
                     onClick={handleNext}
                     className="h-11 px-[22px] rounded-[10px] bg-[#2F6FDB] hover:bg-[#1F55B0] text-white font-semibold text-[14px] cursor-pointer"
                 >
-                    ถัดไป: Device stack →
+                    {t("Next: Device stack →")}
                 </button>
             </div>
         </div>

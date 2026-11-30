@@ -5,12 +5,12 @@ import { SectionHeading } from "@/comps/layouts/SectionHeading";
 function PageContent() {
     return (
         <div className="w-full">
-            <SectionHeading base="Feature " accent="Data" />
+            <SectionHeading base="AI " accent="Mode" />
         </div>
     );
 }
 
-export default function DashboardFeatureDataPage() {
+export default function DashboardAIModePage() {
     return (
         <DashboardLayout>
             <PageContent></PageContent>

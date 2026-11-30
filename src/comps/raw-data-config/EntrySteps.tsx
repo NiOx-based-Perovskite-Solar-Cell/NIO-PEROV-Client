@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 
 // ขั้นตอนกรอกข้อมูล 1 paper (หน้า 07-10 ใน design)
 const STEPS = ["Paper", "Samples", "Device stack", "Results", "Stability", "Review"];
@@ -9,8 +10,9 @@ interface EntryStepsProps {
 }
 
 export function EntrySteps({ current }: EntryStepsProps) {
+    const { t } = useT();
     return (
-        <ol aria-label="ขั้นตอน" className="flex flex-wrap gap-2 list-none m-0 p-0">
+        <ol aria-label={t("Steps")} className="flex flex-wrap gap-2 list-none m-0 p-0">
             {STEPS.map((label, i) => {
                 const active = current.includes(i);
                 return (

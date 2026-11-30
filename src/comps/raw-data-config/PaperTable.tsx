@@ -1,18 +1,19 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import Link from "next/link";
 import { PaperListItem, PaperStatus } from "@/utils/interface/paper.types";
 
 const STATUS_STYLE: Record<PaperStatus, { label: string; bg: string; color: string }> = {
     draft: { label: "Draft", bg: "#F0F0F0", color: "#3D3D3D" },
-    review: { label: "รอตรวจ", bg: "#FFF4EA", color: "#9A450C" },
+    review: { label: "In review", bg: "#FFF4EA", color: "#9A450C" },
     published: { label: "Published", bg: "#E8F5EC", color: "#1E6B3A" },
 };
 
 // ปุ่มท้ายแถวเปลี่ยนตามสถานะ
 const ACTION_LABEL: Record<PaperStatus, string> = {
-    draft: "กรอกต่อ →",
-    review: "ตรวจ →",
-    published: "ดู",
+    draft: "Continue →",
+    review: "Review →",
+    published: "View",
 };
 
 interface PaperTableProps {
@@ -21,6 +22,7 @@ interface PaperTableProps {
 }
 
 export function PaperTable({ papers, loading }: PaperTableProps) {
+    const { t } = useT();
     const th = "px-5 py-3 text-[12px] font-semibold";
     const td = "px-5 py-3.5";
 
@@ -32,9 +34,9 @@ export function PaperTable({ papers, loading }: PaperTableProps) {
                         <th className={th}>DOI</th>
                         <th className={th}>Journal</th>
                         <th className={th}>Samples</th>
-                        <th className={th}>ที่มา</th>
-                        <th className={th}>สถานะ</th>
-                        <th className={th}><span className="sr-only">การทำงาน</span></th>
+                        <th className={th}>{t("Source")}</th>
+                        <th className={th}>{t("Status")}</th>
+                        <th className={th}><span className="sr-only">{t("Actions")}</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -45,17 +47,17 @@ export function PaperTable({ papers, loading }: PaperTableProps) {
                         return (
                             <tr key={paper.paper_id} className="border-t border-[#F0F0F0]">
                                 <td className={`${td} font-mono text-[13px]`}>
-                                    {paper.doi ?? <span className="text-[#6B6B6B]">ไม่มี DOI</span>}
+                                    {paper.doi ?? <span className="text-[#6B6B6B]">{t("No DOI")}</span>}
                                     {isExcel && paper.source.length > 1 && (
                                         <div className="font-sans text-[12px] text-[#6B6B6B]">
-                                            รวมจาก {paper.source.length} ชื่อไฟล์
+                                            {t("Merged from {n} file names", { n: paper.source.length })}
                                         </div>
                                     )}
                                 </td>
                                 <td className={td}>{paper.journal ?? "-"}</td>
                                 <td className={td}>{paper.sample_count}</td>
                                 <td className={`${td} text-[#4A4A4A]`}>
-                                    {isExcel ? "Excel import" : "กรอกผ่าน UI"}
+                                    {isExcel ? "Excel import" : t("Manual entry")}
                                 </td>
                                 <td className={td}>
                                     <span
@@ -80,7 +82,7 @@ export function PaperTable({ papers, loading }: PaperTableProps) {
                     {!loading && papers.length === 0 && (
                         <tr className="border-t border-[#F0F0F0]">
                             <td colSpan={6} className="px-5 py-12 text-center text-[#6B6B6B]">
-                                ไม่พบ paper
+                                {t("No papers found")}
                             </td>
                         </tr>
                     )}

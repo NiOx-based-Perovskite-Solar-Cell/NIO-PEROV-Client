@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
 import { DraftProcessParam, DraftProcessStep } from "@/utils/interface/entryDraft.types";
 import { Lookups, Unit } from "@/utils/interface/lookup.types";
@@ -24,6 +25,7 @@ function baseValueText(units: Unit[], p: DraftProcessParam) {
 
 /** ขั้นตอนการทำ layer: ช่องกรอกมาจาก param_template ของ process type */
 export function ProcessSteps({ steps, lookups, onChange }: Props) {
+    const { t } = useT();
     const { units, processTypes } = lookups;
     const categories = [...new Set(processTypes.map((t) => t.category ?? "other"))];
 
@@ -49,19 +51,19 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
     return (
         <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h3 className="m-0 text-[16px] font-semibold">ขั้นตอน (Process)</h3>
+                <h3 className="m-0 text-[16px] font-semibold">{t("Process steps")}</h3>
                 <button
                     type="button"
                     onClick={() => commit([...steps, { step_order: steps.length + 1, scope: "layer", params: [] }])}
                     className="min-h-10 px-3.5 border border-[#D4D4D4] rounded-[10px] bg-white text-[14px] cursor-pointer hover:bg-[#F5F5F5]"
                 >
-                    + เพิ่มขั้นตอน
+                    {t("+ Add step")}
                 </button>
             </div>
 
             {steps.length === 0 && (
                 <div className="text-[14px] text-[#6B6B6B] border border-dashed border-[#D4D4D4] rounded-[10px] px-4 py-3">
-                    ยังไม่มีขั้นตอน
+                    {t("No steps yet")}
                 </div>
             )}
 
@@ -81,7 +83,7 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                         <div className="flex flex-wrap gap-3 items-center">
                             <span className="w-6 h-6 rounded-full bg-[#F0F0F0] inline-flex items-center justify-center text-[12px]">{i + 1}</span>
                             <select
-                                aria-label={`ประเภทขั้นตอนที่ ${i + 1}`}
+                                aria-label={t("Step {n} type", { n: i + 1 })}
                                 value={step.process_type_id ?? ""}
                                 onChange={(e) => {
                                     const next = processTypes.find((t) => t.process_type_id === Number(e.target.value));
@@ -90,7 +92,7 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                                 }}
                                 className={`${fieldClass} font-semibold min-w-[170px]`}
                             >
-                                <option value="">เลือกประเภท…</option>
+                                <option value="">{t("Select type…")}</option>
                                 {categories.map((c) => (
                                     <optgroup key={c} label={c}>
                                         {processTypes.filter((t) => (t.category ?? "other") === c).map((t) => (
@@ -100,22 +102,22 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                                 ))}
                             </select>
                             <input
-                                aria-label={`หมายเหตุขั้นตอนที่ ${i + 1}`}
-                                placeholder="หมายเหตุ (ถ้ามี)"
+                                aria-label={t("Step {n} note", { n: i + 1 })}
+                                placeholder={t("Note (optional)")}
                                 value={step.description ?? ""}
                                 onChange={(e) => setStep(i, { description: e.target.value || null })}
                                 className={`${fieldClass} flex-[1_1_180px] min-w-0`}
                             />
                             <span className="flex">
-                                <button type="button" aria-label="เลื่อนขึ้น" disabled={i === 0} onClick={() => move(i, -1)} className={`${iconBtn} hover:bg-[#F0F0F0]`}>
+                                <button type="button" aria-label={t("Move up")} disabled={i === 0} onClick={() => move(i, -1)} className={`${iconBtn} hover:bg-[#F0F0F0]`}>
                                     <IconArrowUp size={16} />
                                 </button>
-                                <button type="button" aria-label="เลื่อนลง" disabled={i === steps.length - 1} onClick={() => move(i, 1)} className={`${iconBtn} hover:bg-[#F0F0F0]`}>
+                                <button type="button" aria-label={t("Move down")} disabled={i === steps.length - 1} onClick={() => move(i, 1)} className={`${iconBtn} hover:bg-[#F0F0F0]`}>
                                     <IconArrowDown size={16} />
                                 </button>
                                 <button
                                     type="button"
-                                    aria-label={`ลบขั้นตอนที่ ${i + 1}`}
+                                    aria-label={t("Delete step {n}", { n: i + 1 })}
                                     onClick={() => commit(steps.filter((_, j) => j !== i))}
                                     className={`${iconBtn} text-[#B23B3B] hover:bg-[#FBEAEA]`}
                                 >
@@ -144,7 +146,7 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                                             />
                                             {choices.length > 1 ? (
                                                 <UnitSelect
-                                                    aria-label={`หน่วย ${humanize(name)}`}
+                                                    aria-label={t("{name} unit", { name: humanize(name) })}
                                                     value={unit}
                                                     units={choices}
                                                     onChange={(u) => setParam(i, name, defaultUnit, { unit: u })}
@@ -163,8 +165,8 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
             })}
 
             <p className="m-0 text-[13px] leading-5 text-[#6B6B6B]">
-                ช่องกรอกมาจาก template ของ process type แต่ละแบบ (ค่าแบบ &quot;4000, 30&quot; ในช่องเดียวจึงเกิดไม่ได้) ·
-                ช่องตัวเลขรับช่วงได้ เช่น 100-150 · ช่องที่เว้นว่างจะไม่ถูกส่ง
+                {t("Fields come from the template of each process type (so a value like \"4000, 30\" cannot end up in one field) ·")}{" "}
+                {t("number fields accept ranges, e.g. 100-150 · empty fields are not submitted")}
             </p>
         </div>
     );

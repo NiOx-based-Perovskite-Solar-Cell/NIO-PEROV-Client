@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { IconChartLine } from "@tabler/icons-react";
 
 const navItems = [
-    { id: "graph", label: "กราฟ", route: "/graph", icon: <IconChartLine size={18} stroke={1.8} /> },
+    { id: "graph", label: "Graph", route: "/graph", icon: <IconChartLine size={18} stroke={1.8} /> },
 ];
 
 interface SidebarRowProps {

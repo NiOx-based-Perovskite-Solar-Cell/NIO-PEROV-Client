@@ -34,7 +34,7 @@ export default function AdminLogin() {
     return (
         <>
             <Head>
-                <title>เข้าสู่ระบบ</title>
+                <title>Sign in</title>
                 <meta name="login" content="Login" />
             </Head>
             <DashboardLayout>

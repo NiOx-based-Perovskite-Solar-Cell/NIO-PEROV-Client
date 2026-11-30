@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { IconCheck, IconInfoCircle, IconAlertTriangle, IconTrash } from "@tabler/icons-react";
 import { getComposition, resolveComposition } from "@/utils/api/lookup";
 import { DraftIon, DraftLayer } from "@/utils/interface/entryDraft.types";
@@ -16,7 +17,7 @@ import { NumInput, fieldClass } from "./inputs";
 
 const SITES = ["A", "B", "X"] as const;
 const EXPECTED_SUM = { A: 1, B: 1, X: 3 }; // ABX3
-const SITE_HINT = { A: "cation เช่น FA, MA, Cs", B: "metal เช่น Pb, Sn", X: "halide เช่น I, Br" };
+const SITE_HINT = { A: "cation, e.g. FA, MA, Cs", B: "metal, e.g. Pb, Sn", X: "halide, e.g. I, Br" };
 
 const chip = "px-2.5 py-[3px] rounded-full";
 const fmt = (n: number) => String(Number(n.toFixed(4)));
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
+    const { t } = useT();
     const listId = useId();
     const perovskites = materials.filter((m) => m.is_perovskite);
     const manual = layer.composition_manual ?? false;
@@ -124,16 +126,16 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
     let status: { tone: "ok" | "new" | "warn"; text: React.ReactNode } | null = null;
     if (checking) status = null;
     else if (existing) {
-        status = { tone: "ok", text: <>ตรงกับวัสดุในฐานข้อมูล <b className="font-mono">{existing.name}</b> · ใช้ material เดิม</> };
+        status = { tone: "ok", text: <>{t("Matches database material")} <b className="font-mono">{existing.name}</b> · {t("the existing material will be used")}</> };
     } else if (hasComposition && shownName.trim()) {
         status = {
             tone: "new",
-            text: <>ยังไม่มีในฐานข้อมูล · ตอนส่งจะสร้างวัสดุใหม่ <b className="font-mono">{shownName.trim()}</b> พร้อมสัดส่วน {composition.filter((r) => r.ion.trim()).length} ไอออน</>,
+            text: <>{t("Not in the database yet · a new material will be created on submit:")} <b className="font-mono">{shownName.trim()}</b> {t("with {n} ion ratios", { n: composition.filter((r) => r.ion.trim()).length })}</>,
         };
     } else if (hasComposition) {
-        status = { tone: "warn", text: "ใส่ชื่อวัสดุด้วย (ใช้เป็นชื่อของวัสดุใหม่)" };
+        status = { tone: "warn", text: t("Enter a material name (used as the new material's name)") };
     } else if (shownName.trim() && !manual && !pending) {
-        status = { tone: "warn", text: "แยกสูตรไม่ได้และไม่มีชื่อนี้ใน dictionary · กดกรอกไอออนเอง" };
+        status = { tone: "warn", text: t("Can't parse the formula and the name isn't in the dictionary · enter the ions manually") };
     }
     const toneClass = { ok: "bg-[#EEF7F1] text-[#1E6B3A]", new: "bg-[#EEF4FD] text-[#1F4F9E]", warn: "bg-[#FFF4EA] text-[#9A450C]" };
     const ToneIcon = { ok: IconCheck, new: IconInfoCircle, warn: IconAlertTriangle };
@@ -142,11 +144,11 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
         <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
                 <label htmlFor="psk-material" className="text-[13px] font-semibold">
-                    Perovskite <span className="font-normal text-[#6B6B6B]">· พิมพ์สูตร หรือเลือกจาก dictionary</span>
+                    Perovskite <span className="font-normal text-[#6B6B6B]">· {t("type a formula or pick from the dictionary")}</span>
                 </label>
                 <label className="flex items-center gap-2 text-[13px] text-[#4A4A4A] cursor-pointer">
                     <input type="checkbox" checked={manual} onChange={(e) => setManual(e.target.checked)} className="w-[18px] h-[18px]" />
-                    กรอกไอออนเอง
+                    {t("Enter ions manually")}
                 </label>
             </div>
 
@@ -155,7 +157,7 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                 list={listId}
                 value={shownName}
                 onChange={(e) => handleName(e.target.value)}
-                placeholder={manual ? "ชื่อที่ paper ใช้ เช่น CsFAMA" : "เช่น Cs0.05MA0.05FA0.9PbI3"}
+                placeholder={manual ? t("Name used in the paper, e.g. CsFAMA") : t("e.g. Cs0.05MA0.05FA0.9PbI3")}
                 className={`${fieldClass} h-11 rounded-[10px] font-mono text-[15px]`}
             />
             <datalist id={listId}>
@@ -171,7 +173,7 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                                 <th className="px-3.5 py-2">Site</th>
                                 <th className="px-3.5 py-2">Ion</th>
                                 <th className="px-3.5 py-2">Fraction</th>
-                                <th className="px-3.5 py-2"><span className="sr-only">ลบ</span></th>
+                                <th className="px-3.5 py-2"><span className="sr-only">{t("Delete")}</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -180,22 +182,22 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                                 return (
                                     <tr key={i} className="border-t border-[#F0F0F0]">
                                         <td className="px-3.5 py-1.5">
-                                            <select aria-label={`site ของไอออนที่ ${i + 1}`} value={r.site} onChange={(e) => setRow({ site: e.target.value as DraftIon["site"] })} className={fieldClass}>
+                                            <select aria-label={t("Ion {n} site", { n: i + 1 })} value={r.site} onChange={(e) => setRow({ site: e.target.value as DraftIon["site"] })} className={fieldClass}>
                                                 {SITES.map((s) => <option key={s} value={s}>{s}</option>)}
                                             </select>
                                         </td>
                                         <td className="px-3.5 py-1.5">
                                             <input
-                                                aria-label={`ไอออนที่ ${i + 1}`}
+                                                aria-label={t("Ion {n}", { n: i + 1 })}
                                                 value={r.ion}
-                                                placeholder={SITE_HINT[r.site]}
+                                                placeholder={t(SITE_HINT[r.site])}
                                                 onChange={(e) => setRow({ ion: e.target.value.trim() })}
                                                 className={`${fieldClass} w-full min-w-[140px] font-mono`}
                                             />
                                         </td>
                                         <td className="px-3.5 py-1.5">
                                             <NumInput
-                                                aria-label={`สัดส่วนไอออนที่ ${i + 1}`}
+                                                aria-label={t("Ion {n} ratio", { n: i + 1 })}
                                                 value={{ value: r.fraction, min: null, max: null }}
                                                 onChange={(v) => setRow({ fraction: v.value })}
                                                 className="w-24 font-mono"
@@ -204,7 +206,7 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                                         <td className="px-3.5 py-1.5 text-right">
                                             <button
                                                 type="button"
-                                                aria-label={`ลบไอออนที่ ${i + 1}`}
+                                                aria-label={t("Delete ion {n}", { n: i + 1 })}
                                                 onClick={() => setRows(composition.filter((_, j) => j !== i))}
                                                 className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#B23B3B] hover:bg-[#FBEAEA] cursor-pointer"
                                             >
@@ -221,7 +223,7 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                         onClick={() => setRows([...composition, { site: "A", ion: "", fraction: null }])}
                         className="w-full min-h-10 border-t border-[#F0F0F0] text-[14px] text-[#2F6FDB] font-semibold cursor-pointer hover:bg-[#F7FAFF]"
                     >
-                        + เพิ่มไอออน
+                        {t("+ Add ion")}
                     </button>
                 </div>
             ) : null}
@@ -238,12 +240,12 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
                         );
                     })}
                     <span className={`${chip} ${sumsOk ? "bg-[#E8F5EC] text-[#1E6B3A]" : "bg-[#FFF4EA] text-[#9A450C]"}`}>
-                        ΣA = {fmt(sums.A)} · ΣB = {fmt(sums.B)} · ΣX = {fmt(sums.X)} {sumsOk ? "✓" : "(ควรเป็น 1 · 1 · 3)"}
+                        ΣA = {fmt(sums.A)} · ΣB = {fmt(sums.B)} · ΣX = {fmt(sums.X)} {sumsOk ? "✓" : t("(should be 1 · 1 · 3)")}
                     </span>
                 </div>
             )}
 
-            {checking && <div className="text-[13px] text-[#6B6B6B]">กำลังตรวจสูตร…</div>}
+            {checking && <div className="text-[13px] text-[#6B6B6B]">{t("Checking formula…")}</div>}
             {status && (() => {
                 const Icon = ToneIcon[status.tone];
                 return (
@@ -255,8 +257,8 @@ export function PerovskiteMaterial({ layer, materials, onChange }: Props) {
             })()}
 
             <p className="m-0 text-[12px] leading-[18px] text-[#6B6B6B]">
-                สูตรนี้คือองค์ประกอบของฟิล์มตามที่ paper รายงาน · สารที่ชั่งมาผสม (PbI2, FAI, CsCl …) และสารเติมกรอกในตาราง &quot;สารตั้งต้น&quot; ด้านล่าง ·
-                perovskite 2 เฟส (เช่น 3D + 2D) ให้กด &quot;+ เพิ่ม sub-layer&quot; แล้วใส่สูตรแยกกัน
+                {t("This formula is the film composition reported in the paper · weighed precursors (PbI2, FAI, CsCl …) and additives go in the \"Materials\" table below ·")}{" "}
+                {t("for a two-phase perovskite (e.g. 3D + 2D), click \"+ Add sub-layer\" and enter each formula separately")}
             </p>
         </div>
     );

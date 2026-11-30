@@ -2,23 +2,25 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import AuthLayout, { GoogleButton, AuthError, AUTH_COLORS, getGoogleLoginUrl } from "@/comps/layouts/AuthLayout";
+import { useT } from "@/i18n/LanguageContext";
 
 // error codes sent back by the server's /auth/google/callback
 const LOGIN_ERRORS: Record<string, string> = {
-    access_denied: "ยกเลิกการเข้าสู่ระบบด้วย Google",
-    invalid_state: "เซสชันการเข้าสู่ระบบหมดอายุ กรุณาลองใหม่อีกครั้ง",
-    inactive: "บัญชีผู้ใช้นี้ถูกระงับการใช้งาน",
+    access_denied: "Google sign-in was cancelled",
+    invalid_state: "Your sign-in session expired. Please try again.",
+    inactive: "This account has been suspended",
 };
 
 export default function LoginPage() {
     const router = useRouter();
+    const { t } = useT();
 
     const [loading, setLoading] = useState(false);
 
     const errorCode = router.query.error;
     const error =
         typeof errorCode === "string" && errorCode
-            ? LOGIN_ERRORS[errorCode] || "เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง"
+            ? t(LOGIN_ERRORS[errorCode] || "Sign-in failed. Please try again.")
             : "";
 
     const handleGoogleLogin = () => {
@@ -28,17 +30,17 @@ export default function LoginPage() {
 
     return (
         <AuthLayout
-            title="เข้าสู่ระบบ | NIO-PEROV"
+            title={`${t("Sign in")} | NIO-PEROV`}
             eyebrow="NiOx-based Perovskite Solar Cell Database"
             heading={
                 <>
-                    Sign{" "}
+                    {t("Sign")}{" "}
                     <em className="italic font-normal" style={{ color: AUTH_COLORS.accent }}>
-                        in
+                        {t("in")}
                     </em>
                 </>
             }
-            subtitle="เข้าสู่ระบบเพื่อจัดการข้อมูลงานวิจัยของคุณ"
+            subtitle={t("Sign in to manage your research data")}
             // footer={
             //     <>
             //         ยังไม่มีบัญชีผู้ใช้?{" "}
@@ -52,7 +54,7 @@ export default function LoginPage() {
                 <AuthError message={error} />
 
                 <GoogleButton onClick={handleGoogleLogin} disabled={loading}>
-                    {loading ? "กำลังไปที่ Google..." : "เข้าสู่ระบบด้วย Google"}
+                    {loading ? t("Redirecting to Google...") : t("Sign in with Google")}
                 </GoogleButton>
             </div>
         </AuthLayout>

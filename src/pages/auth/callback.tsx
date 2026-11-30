@@ -2,11 +2,13 @@ import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { setToken } from "@/utils/authToken";
 import { useNotification } from "@/comps/noti/notiComp";
+import { useT } from "@/i18n/LanguageContext";
 
 // Server redirects here after Google login: /auth/callback#token=<jwt>
 export default function AuthCallbackPage() {
     const router = useRouter();
     const { showNotification } = useNotification();
+    const { t } = useT();
 
     useEffect(() => {
         const params = new URLSearchParams(window.location.hash.slice(1));
@@ -14,7 +16,7 @@ export default function AuthCallbackPage() {
 
         if (token) {
             setToken(token);
-            showNotification("สำเร็จ", "เข้าสู่ระบบสำเร็จ", "success");
+            showNotification(t("Success"), t("Signed in successfully"), "success");
             router.replace("/");
         } else {
             router.replace("/login?error=login_failed");
@@ -23,7 +25,7 @@ export default function AuthCallbackPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center text-sm text-gray-500">
-            กำลังเข้าสู่ระบบ...
+            {t("Signing in...")}
         </div>
     );
 }

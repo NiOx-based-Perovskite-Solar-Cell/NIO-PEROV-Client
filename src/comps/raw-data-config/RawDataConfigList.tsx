@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IconPlus, IconSearch, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { SectionHeading } from "@/comps/layouts/SectionHeading";
 import { useNotification } from "@/comps/noti/notiComp";
+import { useT } from "@/i18n/LanguageContext";
 import { PaperTable } from "./PaperTable";
 import { getPaperSummary, searchPapers } from "@/utils/api/paper";
 import {
@@ -42,12 +43,13 @@ const draftsSnapshot = () =>
         key,
         doi: draft.paper.doi,
         samples: draft.samples.length,
-        saved_at: draftSavedAtText(draft),
+        updated_at: draft.updated_at,
     })));
 
 function PendingDrafts() {
+    const { t, lang } = useT();
     const snapshot = useSyncExternalStore(subscribeStorage, draftsSnapshot, () => "[]");
-    const drafts: { key: string; doi: string; samples: number; saved_at: string }[] = useMemo(
+    const drafts: { key: string; doi: string; samples: number; updated_at: string }[] = useMemo(
         () => JSON.parse(snapshot),
         [snapshot],
     );
@@ -55,15 +57,15 @@ function PendingDrafts() {
 
     return (
         <section className="bg-[#EEF4FD] rounded-xl px-5 py-4 flex flex-col gap-2 text-[14px] text-[#1F4F9E]">
-            <div className="font-semibold">ข้อมูลที่กรอกค้างไว้ในเบราว์เซอร์นี้ (ยังไม่ได้ส่งเข้าฐานข้อมูล)</div>
+            <div className="font-semibold">{t("Drafts saved in this browser (not yet submitted to the database)")}</div>
             {drafts.map((d) => (
                 <div key={d.key} className="flex flex-wrap gap-x-3 gap-y-1 items-center">
-                    <span className="font-mono">{d.doi || "(ยังไม่ใส่ DOI)"}</span>
+                    <span className="font-mono">{d.doi || t("(no DOI yet)")}</span>
                     <span>
-                        {d.key === "new" ? "paper ใหม่" : "แก้ paper เดิม"} · {d.samples} samples · แก้ล่าสุด {d.saved_at}
+                        {d.key === "new" ? t("New paper") : t("Editing existing paper")} · {d.samples} samples · {t("last edited {time}", { time: draftSavedAtText(d.updated_at, lang) })}
                     </span>
                     <Link href={`/dashboard/raw-data/${d.key}`} className="font-semibold text-[#2F6FDB] hover:text-[#1F55B0]">
-                        กรอกต่อ →
+                        {t("Continue →")}
                     </Link>
                 </div>
             ))}
@@ -73,6 +75,7 @@ function PendingDrafts() {
 
 export function RawDataConfigList() {
     const { showNotification } = useNotification();
+    const { t } = useT();
 
     const [summary, setSummary] = useState<PaperSummary | null>(null);
     const [papers, setPapers] = useState<PaperListItem[]>([]);
@@ -90,16 +93,16 @@ export function RawDataConfigList() {
     const loading = loadedKey !== queryKey;
 
     const tabs: { value: PaperStatus | ""; label: string; count?: number }[] = [
-        { value: "", label: "ทั้งหมด", count: summary?.papers },
+        { value: "", label: t("All"), count: summary?.papers },
         { value: "draft", label: "Draft", count: summary?.by_status.draft },
-        { value: "review", label: "รอตรวจ", count: summary?.by_status.review },
+        { value: "review", label: t("In review"), count: summary?.by_status.review },
         { value: "published", label: "Published", count: summary?.by_status.published },
     ];
 
     useEffect(() => {
         getPaperSummary()
             .then((res) => setSummary(res?.data ?? null))
-            .catch(() => showNotification("โหลดข้อมูลไม่สำเร็จ", "ดึงสรุปจำนวน paper ไม่ได้", "error"));
+            .catch(() => showNotification(t("Failed to load"), t("Could not fetch the paper summary"), "error"));
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -130,7 +133,7 @@ export function RawDataConfigList() {
                 setTotal(rows.length ? Number(rows[0].total_count) : 0);
             })
             .catch(() => {
-                if (!cancelled) showNotification("โหลดข้อมูลไม่สำเร็จ", "ดึงรายการ paper ไม่ได้", "error");
+                if (!cancelled) showNotification(t("Failed to load"), t("Could not fetch the paper list"), "error");
             })
             .finally(() => {
                 if (!cancelled) setLoadedKey(queryKey);
@@ -154,7 +157,7 @@ export function RawDataConfigList() {
                     className="h-11 px-5 rounded-[10px] bg-[#2F6FDB] hover:bg-[#1F55B0] text-white text-[14px] font-semibold inline-flex items-center gap-2"
                 >
                     <IconPlus size={16} stroke={2.5} />
-                    เพิ่ม paper
+                    {t("Add paper")}
                 </Link>
             </div>
 
@@ -163,7 +166,7 @@ export function RawDataConfigList() {
                 <StatCard label="Papers" value={summary?.papers} />
                 <StatCard label="Samples" value={summary?.samples} />
                 <StatCard label="Draft" value={summary?.by_status.draft} />
-                <StatCard label="รอตรวจ" value={summary?.by_status.review} highlight />
+                <StatCard label={t("In review")} value={summary?.by_status.review} highlight />
             </div>
 
             <PendingDrafts />
@@ -171,7 +174,7 @@ export function RawDataConfigList() {
             {/* List */}
             <section className="bg-white border border-[#ECECEC] rounded-xl flex flex-col">
                 <div className="flex flex-wrap gap-3 items-center justify-between px-5 py-4 border-b border-[#F0F0F0]">
-                    <div role="tablist" aria-label="กรองตามสถานะ" className="flex flex-wrap gap-1">
+                    <div role="tablist" aria-label={t("Filter by status")} className="flex flex-wrap gap-1">
                         {tabs.map((tab) => {
                             const active = status === tab.value;
                             return (
@@ -193,22 +196,22 @@ export function RawDataConfigList() {
                         <label className="flex items-center gap-2 h-10 px-3 border border-[#949494] rounded-lg text-[#6B6B6B]">
                             <IconSearch size={14} />
                             <input
-                                aria-label="ค้นหา DOI หรือวัสดุ"
-                                placeholder="ค้นหา DOI, วัสดุ …"
+                                aria-label={t("Search DOI or material")}
+                                placeholder={t("Search DOI, material …")}
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="border-0 outline-none text-[14px] w-[180px] bg-transparent text-[#1F1F1F]"
                             />
                         </label>
                         <select
-                            aria-label="ที่มาของข้อมูล"
+                            aria-label={t("Data source")}
                             value={sourceType}
                             onChange={(e) => { setSourceType(e.target.value as PaperSourceType | ""); setPage(0); }}
                             className="h-10 px-2.5 border border-[#949494] rounded-lg text-[14px] bg-white"
                         >
-                            <option value="">ทุกแหล่ง</option>
+                            <option value="">{t("All sources")}</option>
                             <option value="excel">Excel import</option>
-                            <option value="manual">กรอกผ่าน UI</option>
+                            <option value="manual">{t("Manual entry")}</option>
                         </select>
                     </div>
                 </div>
@@ -216,12 +219,12 @@ export function RawDataConfigList() {
                 <PaperTable papers={papers} loading={loading} />
 
                 <div className="flex flex-wrap gap-3 items-center justify-between px-5 py-3.5 border-t border-[#F0F0F0] text-[13px] text-[#6B6B6B]">
-                    <span>{loading ? "กำลังโหลด…" : `แสดง ${papers.length} จาก ${total} papers`}</span>
+                    <span>{loading ? t("Loading…") : t("Showing {n} of {total} papers", { n: papers.length, total })}</span>
                     <div className="flex items-center gap-1.5">
-                        <span className="mr-2">หน้า {page + 1} / {pageCount}</span>
+                        <span className="mr-2">{t("Page {page} / {count}", { page: page + 1, count: pageCount })}</span>
                         <button
                             type="button"
-                            aria-label="หน้าก่อน"
+                            aria-label={t("Previous page")}
                             disabled={page === 0 || loading}
                             onClick={() => setPage((p) => p - 1)}
                             className="w-10 h-10 flex items-center justify-center border border-[#D4D4D4] rounded-lg bg-white cursor-pointer disabled:opacity-40 disabled:cursor-default"
@@ -230,7 +233,7 @@ export function RawDataConfigList() {
                         </button>
                         <button
                             type="button"
-                            aria-label="หน้าถัดไป"
+                            aria-label={t("Next page")}
                             disabled={page + 1 >= pageCount || loading}
                             onClick={() => setPage((p) => p + 1)}
                             className="w-10 h-10 flex items-center justify-center border border-[#D4D4D4] rounded-lg bg-white cursor-pointer disabled:opacity-40 disabled:cursor-default"

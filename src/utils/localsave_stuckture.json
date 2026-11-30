@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EntryDraft",
+  "description": "ข้อมูลที่กรอกค้างไว้ของ 1 paper เก็บใน localStorage key \"nio-perov:entry-draft:<new | paper_id>\" (ตรงกับ src/utils/interface/entryDraft.types.ts). ไม่มีวันหมดอายุ - ลบเมื่อกดล้างค่า หรือส่งสำเร็จในขั้น Review",
+  "type": "object",
+  "required": ["version", "paper_id", "paper", "architecture", "samples", "updated_at"],
+  "properties": {
+    "version": { "const": 1, "description": "เวอร์ชันของโครงสร้าง ถ้าไม่ใช่ 1 draft จะถูกทิ้ง" },
+    "paper_id": { "type": ["string", "null"], "description": "null = paper ใหม่ / มีค่า = กำลังแก้ paper ที่อยู่ในฐานข้อมูลแล้ว" },
+    "paper": {
+      "type": "object",
+      "description": "ขั้น 1 Paper",
+      "required": ["doi", "title", "journal", "year"],
+      "properties": {
+        "doi": { "type": "string", "description": "DOI ตามที่พิมพ์ (ตอนส่งจะ normalize เป็นตัวเล็ก ไม่มี https://doi.org/)" },
+        "title": { "type": "string" },
+        "journal": { "type": "string" },
+        "year": { "type": "string", "description": "ปี ค.ศ. เป็นข้อความ (ตัวเลข 4 หลัก หรือว่าง)" }
+      }
+    },
+    "architecture": { "enum": ["pin", "nip", null], "description": "โครง device ของ paper - ใช้เป็นค่าเริ่มต้นของ template stack" },
+    "samples": {
+      "type": "array",
+      "description": "ขั้น 2 Samples - 1 sample = 1 เงื่อนไขของ device",
+      "items": { "$ref": "#/$defs/DraftSample" }
+    },
+    "updated_at": { "type": "string", "format": "date-time", "description": "ISO เวลาที่แก้ล่าสุด" }
+  },
+
+  "$defs": {
+    "DraftSample": {
+      "type": "object",
+      "required": ["key", "label", "is_control", "layers", "measurements", "stability_tests"],
+      "properties": {
+        "key": { "type": "string", "description": "id ในหน้าบ้าน เช่น \"s-m3k2x9-0\" (sample ใหม่ยังไม่มี sample_id)" },
+        "sample_id": { "type": "string", "description": "มี = sample ที่อยู่ในฐานข้อมูลแล้ว (ตอนส่งจะแทนที่ stack / ผลวัดเดิม)" },
+        "label": { "type": "string", "description": "ชื่อ sample เช่น \"Control (NiOx)\"" },
+        "is_control": { "type": "boolean", "description": "sample อ้างอิงสำหรับเทียบความต่างของ layer" },
+        "copied_from_key": { "type": "string", "description": "key ของ sample ที่คัดลอก stack มา (ไว้แสดงผล)" },
+        "layers": { "type": "array", "description": "ขั้น 3 Device stack - index 0 = ล่างสุด (deposit ก่อน)", "items": { "$ref": "#/$defs/DraftLayer" } },
+        "measurements": { "type": "array", "description": "ขั้น 4 Results", "items": { "$ref": "#/$defs/DraftMeasurement" } },
+        "stability_tests": { "type": "array", "description": "ขั้น 5 Stability", "items": { "$ref": "#/$defs/DraftStabilityTest" } }
+      }
+    },
+
+    "LayerRole": {
+      "enum": ["anode", "htl", "htl_treatment", "psk", "psk_treatment", "etl", "etl_treatment", "cathode"]
+    },
+
+    "DraftLayer": {
+      "type": "object",
+      "required": ["position", "ingredients", "process_steps"],
+      "properties": {
+        "position": { "type": "integer", "minimum": 1, "description": "ลำดับชั้น ล่างสุด = 1 (คำนวณใหม่จากลำดับใน array ทุกครั้ง)" },
+        "sub_order": { "type": "integer", "minimum": 0, "description": "layer role เดียวกันที่ซ้อนกัน: 0 = ชั้นแรก, 1 = ชั้นที่ 2 ..." },
+        "role": { "anyOf": [{ "$ref": "#/$defs/LayerRole" }, { "type": "null" }] },
+        "material_id": { "type": ["integer", "null"], "description": "material.material_id จาก dictionary · null ใน layer PSK = วัสดุใหม่ที่จะสร้างตอนส่ง" },
+        "material_name": { "type": ["string", "null"], "description": "ชื่อวัสดุ (ไว้แสดงผล / ชื่อของ perovskite ใหม่)" },
+        "composition": {
+          "type": ["array", "null"],
+          "description": "เฉพาะ layer PSK: สัดส่วนไอออนของสูตร ABX3",
+          "items": { "$ref": "#/$defs/DraftIon" }
+        },
+        "composition_manual": { "type": "boolean", "description": "true = กรอกไอออนเอง (ชื่อแยกเป็นสูตรไม่ได้ เช่น \"CsFAMA\")" },
+        "thickness_nm": { "type": ["number", "null"], "description": "ความหนาค่าเดียว (เก็บเป็น nm เสมอ)" },
+        "thickness_min_nm": { "type": ["number", "null"], "description": "ใช้คู่กับ max เมื่อ paper รายงานเป็นช่วง เช่น 400-450" },
+        "thickness_max_nm": { "type": ["number", "null"] },
+        "thickness_unit": { "type": "string", "description": "หน่วยที่ใช้กรอกในหน้าจอ เช่น \"nm\" / \"μm\" (ค่าที่เก็บแปลงเป็น nm แล้ว)" },
+        "thickness_unreported": { "type": "boolean", "description": "paper ไม่ได้รายงานความหนา (ไม่ขึ้น warning ตอน Review)" },
+        "solvent": { "anyOf": [{ "$ref": "#/$defs/DraftSolvent" }, { "type": "null" }] },
+        "ingredients": { "type": "array", "items": { "$ref": "#/$defs/DraftIngredient" } },
+        "process_steps": { "type": "array", "items": { "$ref": "#/$defs/DraftProcessStep" } }
+      }
+    },
+
+    "DraftIon": {
+      "type": "object",
+      "required": ["site", "ion", "fraction"],
+      "properties": {
+        "site": { "enum": ["A", "B", "X"], "description": "A = cation (FA, MA, Cs), B = metal (Pb, Sn), X = halide (I, Br, Cl)" },
+        "ion": { "type": "string" },
+        "fraction": { "type": ["number", "null"], "description": "ผลรวมควรเป็น A = 1, B = 1, X = 3" }
+      }
+    },
+
+    "DraftSolvent": {
+      "type": "object",
+      "description": "ตัวทำละลายของ layer -> solvent_system ในฐานข้อมูล",
+      "required": ["basis", "components"],
+      "properties": {
+        "basis": { "enum": ["v/v", "w/w"] },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "material_id": { "type": ["integer", "null"] },
+              "material_name": { "type": ["string", "null"] },
+              "ratio": { "type": ["number", "null"], "description": "สัดส่วนตามที่กรอก เช่น DMF 4 : DMSO 1 (ตอนส่งแปลงเป็น fraction รวม = 1)" }
+            }
+          }
+        }
+      }
+    },
+
+    "DraftIngredient": {
+      "type": "object",
+      "description": "สารตั้งต้น / สารเติมของ layer -> layer_ingredient",
+      "properties": {
+        "material_id": { "type": ["integer", "null"] },
+        "material_name": { "type": ["string", "null"], "description": "ไว้แสดงผล" },
+        "role": {
+          "type": ["string", "null"],
+          "description": "ingredient role",
+          "examples": ["precursor", "additive", "dopant", "antisolvent", "solution", "sam", "treatment", "nanoparticle", "interlayer", "sputter_target", "evaporation", "thin_film", "substrate"]
+        },
+        "solvent_system_id": { "type": ["integer", "null"], "description": "server เติมเองตอนส่ง (หน้าจอไม่ได้ใช้)" },
+        "amount": { "type": ["number", "null"] },
+        "unit": { "type": ["string", "null"], "description": "unit code เช่น \"M\", \"mg/mL\", \"mg\", \"μL\"" }
+      }
+    },
+
+    "DraftProcessStep": {
+      "type": "object",
+      "required": ["step_order", "params"],
+      "properties": {
+        "step_order": { "type": "integer", "minimum": 1 },
+        "process_type_id": { "type": ["integer", "null"], "description": "process_type.process_type_id" },
+        "process_type_code": {
+          "type": ["string", "null"],
+          "description": "ไว้แสดงผล",
+          "examples": ["WASH", "SONICATE", "PLASMA", "UV_OZONE", "UV_TREAT", "SURFACE_TREAT", "SPIN_COAT", "BLADE_COAT", "SLOT_DIE", "DIP_COAT", "SPRAY_PYROLYSIS", "CBD", "ANTISOLVENT", "THERMAL_EVAP", "EBEAM_EVAP", "SPUTTER", "PRESPUTTER", "ALD", "ANNEAL", "DRY", "STIR", "MIX", "DISSOLVE", "PH_ADJUST", "VACUUM"]
+        },
+        "scope": { "enum": ["layer", "material_synthesis", null], "description": "ขั้นตอนทำ layer เอง หรือขั้นตอนเตรียมสาร" },
+        "description": { "type": ["string", "null"], "description": "หมายเหตุ" },
+        "params": { "type": "array", "items": { "$ref": "#/$defs/DraftProcessParam" } }
+      }
+    },
+
+    "DraftProcessParam": {
+      "type": "object",
+      "required": ["param"],
+      "properties": {
+        "param": {
+          "type": "string",
+          "description": "ชื่อ param ตาม template ของ process type",
+          "examples": ["spin_speed", "duration", "acceleration", "temperature", "ramp_rate", "drip_time", "volume", "rate", "pressure", "power", "coating_speed", "gap", "repetitions", "stir_speed", "concentration", "voltage"]
+        },
+        "value": { "type": ["number", "null"], "description": "ค่าเดียว" },
+        "value_min": { "type": ["number", "null"], "description": "ใช้คู่กับ value_max เมื่อกรอกเป็นช่วง เช่น 100-150" },
+        "value_max": { "type": ["number", "null"] },
+        "qualifier": { "type": "string", "description": "ปกติ \"=\" (ส่งเป็น \"=\" ถ้าว่าง)" },
+        "unit": { "type": ["string", "null"], "description": "unit code เช่น \"rpm\", \"s\", \"°C\", \"min\", \"Å/s\"" }
+      }
+    },
+
+    "DraftMeasurement": {
+      "type": "object",
+      "required": ["property_id"],
+      "properties": {
+        "property_id": { "type": "integer", "description": "property.property_id" },
+        "property_code": {
+          "type": ["string", "null"],
+          "description": "ไว้แสดงผล",
+          "examples": ["PCE", "Voc", "Jsc", "FF", "PCE_SPO", "HI", "Rs", "Rsh", "bandgap", "TRPL_tavg", "trap_density"]
+        },
+        "statistic": { "enum": ["champion", "average", "single", null] },
+        "scan": { "enum": ["RS", "FS", "NA"], "description": "ทิศสแกน J-V (NA = ไม่ระบุ / ไม่ใช่ J-V)" },
+        "value": { "type": ["number", "null"] },
+        "error": { "type": ["number", "null"], "description": "± ของค่า (เช่น std ของ average)" },
+        "unit": { "type": ["string", "null"], "description": "ล็อกตาม property เช่น PCE = \"%\", Voc = \"V\", Jsc = \"mA/cm²\"" }
+      }
+    },
+
+    "DraftStabilityTest": {
+      "type": "object",
+      "properties": {
+        "atmosphere": { "enum": ["air", "N2", "humidity_box", "desiccator", null] },
+        "light": { "enum": ["1-sun", "dark", "LED", "outdoor", null] },
+        "mode": { "enum": ["MPPT", "light_soaking", "storage", "thermal", null] },
+        "isos_code": { "type": ["string", "null"], "description": "เช่น \"ISOS-D-1\", \"ISOS-L-2\"" },
+        "encapsulated": { "type": ["boolean", "null"], "description": "null = ไม่ระบุ" },
+        "temperature_c": { "type": ["number", "null"] },
+        "rh_pct": { "type": ["number", "null"], "description": "ความชื้นค่าเดียว" },
+        "rh_min_pct": { "type": ["number", "null"], "description": "ใช้คู่กับ max เมื่อเป็นช่วง เช่น 30-40" },
+        "rh_max_pct": { "type": ["number", "null"] },
+        "duration_h": { "type": ["number", "null"], "description": "ระยะเวลาทดสอบ (ชั่วโมง)" },
+        "retention_pct": { "type": ["number", "null"], "description": "% ของ PCE เริ่มต้นที่เหลือเมื่อจบการทดสอบ" },
+        "t80_h": { "type": ["number", "null"], "description": "เวลาที่ PCE ลดเหลือ 80% (ชั่วโมง) - null = ไม่รายงาน" }
+      }
+    }
+  }
+}

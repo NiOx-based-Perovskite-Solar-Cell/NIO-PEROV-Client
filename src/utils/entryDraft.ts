@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DraftLayer, DraftSample, EntryDraft } from "@/utils/interface/entryDraft.types";
 import { PaperDetail } from "@/utils/interface/paper.types";
 import { getDevice, getPaperDetail } from "@/utils/api/paper";
+import { Lang, dateLocale } from "@/i18n/LanguageContext";
 
 // เก็บข้อมูลที่กรอกค้างไว้ใน localStorage: รีเฟรช / ปิดแท็บแล้วไม่หาย
 // ไม่มีวันหมดอายุ - อยู่จนกว่าจะกดล้างค่า หรือส่งเข้าฐานข้อมูลในขั้น Review
@@ -31,9 +32,9 @@ export const emptyDraft = (paperId: string | null = null): EntryDraft => ({
     updated_at: new Date().toISOString(),
 });
 
-// เวลาที่แก้ล่าสุด เช่น "23 พ.ย. 18:14" (draft อาจค้างไว้หลายวัน จึงแสดงวันที่ด้วย)
-export const draftSavedAtText = (draft: EntryDraft) =>
-    new Date(draft.updated_at).toLocaleString("th-TH", {
+// เวลาที่แก้ล่าสุด เช่น "23 Nov, 18:14" / "23 พ.ย. 18:14" (draft อาจค้างไว้หลายวัน จึงแสดงวันที่ด้วย)
+export const draftSavedAtText = (updatedAt: string, lang: Lang = "en") =>
+    new Date(updatedAt).toLocaleString(dateLocale(lang), {
         day: "numeric",
         month: "short",
         hour: "2-digit",
@@ -58,6 +59,8 @@ export function loadDraft(key: string): EntryDraft | null {
 
 function saveDraft(key: string, draft: EntryDraft) {
     try {
+        // DEBUG: ดู JSON ที่เก็บลง localStorage ทุกครั้งที่แก้ (ลบออกได้เมื่อไม่ใช้แล้ว)
+        console.log(`[entry-draft] saved "${PREFIX + key}"`, draft);
         localStorage.setItem(PREFIX + key, JSON.stringify(draft));
     } catch {
         // เต็ม / ถูกบล็อก - ข้อมูลยังอยู่ในหน้าจอ แค่รีเฟรชแล้วจะหาย

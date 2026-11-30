@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { IconAlertTriangle, IconCheck } from "@tabler/icons-react";
 import { DraftMeasurement } from "@/utils/interface/entryDraft.types";
 import { Property } from "@/utils/interface/lookup.types";
@@ -48,6 +49,7 @@ interface Props {
 }
 
 export function JvTable({ measurements, properties, onChange }: Props) {
+    const { t } = useT();
     const rows = JV_CODES.map((code) => properties.find((p) => p.code === code)).filter((p): p is Property => !!p);
 
     const find = (p: Property, statistic: string, scan: string) =>
@@ -90,7 +92,7 @@ export function JvTable({ measurements, properties, onChange }: Props) {
                                         aria-label={`${p.code} ${label}`}
                                         value={{ value: v, min: null, max: null }}
                                         onChange={(r) => setCell(p, statistic, scan, { [field]: r.value })}
-                                        title={bad ? `ค่าที่เป็นไปได้ ${p.valid_min ?? "-∞"} ถึง ${p.valid_max ?? "∞"}` : undefined}
+                                        title={bad ? t("Valid range: {min} to {max}", { min: p.valid_min ?? "-∞", max: p.valid_max ?? "∞" }) : undefined}
                                         className={`w-24 font-mono ${bad ? "!border-[#B23B3B] bg-[#FBEAEA]" : ""}`}
                                     />
                                 );
@@ -117,8 +119,8 @@ export function JvTable({ measurements, properties, onChange }: Props) {
                     >
                         {ok ? <IconCheck size={18} className="shrink-0 mt-0.5" /> : <IconAlertTriangle size={18} className="shrink-0 mt-0.5" />}
                         <span>
-                            {scan}: Voc × Jsc × FF / 100 = <b>{calc.toFixed(2)} %</b> ต่างจาก PCE ที่กรอก {diff.toFixed(1)} %
-                            {ok ? ` ซึ่งอยู่ในเกณฑ์ (ไม่เกิน ${tolerancePct} %)` : ` เกินเกณฑ์ ${tolerancePct} % · ตรวจค่าที่กรอกอีกครั้ง`}
+                            {scan}: Voc × Jsc × FF / 100 = <b>{calc.toFixed(2)} %</b>, {t("{diff} % off the entered PCE", { diff: diff.toFixed(1) })}
+                            {" "}{ok ? t("(within the {tol} % tolerance)", { tol: tolerancePct }) : t("(over the {tol} % tolerance · double-check the values)", { tol: tolerancePct })}
                         </span>
                     </div>
                 );

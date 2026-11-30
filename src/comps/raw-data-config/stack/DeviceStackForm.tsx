@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useT } from "@/i18n/LanguageContext";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEntryDraftPage } from "@/utils/entryDraft";
@@ -16,9 +17,10 @@ function CopyFromSample({ others, onCopy }: {
     others: { index: number; sample: DraftSample }[];
     onCopy: (layers: DraftLayer[]) => void;
 }) {
+    const { t } = useT();
     return (
         <div className="flex flex-wrap items-center gap-2 text-[14px]">
-            <span className="text-[#6B6B6B]">หรือคัดลอกจาก:</span>
+            <span className="text-[#6B6B6B]">{t("Or copy from:")}</span>
             {others.map(({ index, sample }) => (
                 <button
                     key={sample.key}
@@ -36,6 +38,7 @@ function CopyFromSample({ others, onCopy }: {
 /** ขั้น 3 (Device stack): layer, สาร, ตัวทำละลาย, ขั้นตอน ของทุก sample - เก็บใน draft เดียวกัน */
 export function DeviceStackForm({ paperId }: { paperId?: string }) {
     const router = useRouter();
+    const { t } = useT();
     const { draft, update, clear, restored, loadError, basePath } = useEntryDraftPage(paperId);
     const { lookups, error: lookupError } = useLookups();
 
@@ -43,7 +46,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
     const [selected, setSelected] = useState(0);
 
     if (!draft) return <DraftLoading error={loadError} />;
-    if (lookupError) return <div className="py-20 text-center text-[#B23B3B]">โหลด dictionary (unit, material, process type) ไม่สำเร็จ</div>;
+    if (lookupError) return <div className="py-20 text-center text-[#B23B3B]">{t("Failed to load the dictionary (unit, material, process type)")}</div>;
     if (!lookups) return <DraftLoading error={false} />;
 
     const sampleIndex = Math.max(0, draft.samples.findIndex((s) => s.key === activeKey));
@@ -52,7 +55,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
     if (!sample) {
         return (
             <div className="py-20 text-center text-[#6B6B6B]">
-                ยังไม่มี sample · <Link href={basePath} className="underline">กลับไปเพิ่ม sample</Link>
+                {t("No samples yet")} · <Link href={basePath} className="underline">{t("Go back and add a sample")}</Link>
             </div>
         );
     }
@@ -81,7 +84,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
         setSelected(current + 1);
     };
     const removeLayer = () => {
-        if (!isEmptyLayer(layers[current]) && !window.confirm("ลบ layer นี้พร้อมสารและขั้นตอนทั้งหมด?")) return;
+        if (!isEmptyLayer(layers[current]) && !window.confirm(t("Delete this layer with all its materials and process steps?"))) return;
         setLayers(layers.filter((_, i) => i !== current));
         setSelected(Math.max(0, current - 1));
     };
@@ -103,7 +106,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
         <div className="flex flex-col gap-6 text-[#1F1F1F] max-w-[1120px]">
             <EntryHeader
                 draft={draft}
-                crumb={draft.paper.doi || "(ยังไม่ใส่ DOI)"}
+                crumb={draft.paper.doi || t("(no DOI yet)")}
                 title={{ base: "Device ", accent: "Stack" }}
                 step={[2]}
                 restored={restored}
@@ -121,7 +124,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
                 <CopyFromSample others={others} onCopy={(next) => { setLayers(next); setSelected(0); }} />
             )}
                 <div className="flex flex-wrap items-center gap-2 text-[14px]">
-                    <span className="text-[#6B6B6B]">โครง stack:</span>
+                    <span className="text-[#6B6B6B]">{t("Stack structure:")}</span>
                     {(["pin", "nip"] as Architecture[]).map((arch) => {
                         const active = stackArchitecture(layers) === arch;
                         return (
@@ -136,7 +139,7 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
                             </button>
                         );
                     })}
-                    <span className="text-[12px] text-[#6B6B6B]">สลับแล้วข้อมูลที่กรอกไว้ยังอยู่ (เรียงใหม่ตาม role)</span>
+                    <span className="text-[12px] text-[#6B6B6B]">{t("Switching keeps what you entered (reordered by role)")}</span>
                 </div>
                 <div className="flex flex-wrap gap-5 items-start">
                     <LayerList
@@ -155,14 +158,14 @@ export function DeviceStackForm({ paperId }: { paperId?: string }) {
                     href={basePath}
                     className="inline-flex items-center h-11 px-5 rounded-[10px] border border-[#D4D4D4] bg-white text-[#2B2B2B] text-[14px]"
                 >
-                    ← ย้อนกลับ
+                    {t("← Back")}
                 </Link>
                 <button
                     type="button"
                     onClick={() => router.push(`${basePath}/results`)}
                     className="h-11 px-[22px] rounded-[10px] bg-[#2F6FDB] hover:bg-[#1F55B0] text-white font-semibold text-[14px] cursor-pointer"
                 >
-                    ถัดไป: Results →
+                    {t("Next: Results →")}
                 </button>
             </div>
         </div>

@@ -1,4 +1,5 @@
 import React from "react";
+import { useT } from "@/i18n/LanguageContext";
 import { IconTrash, IconX } from "@tabler/icons-react";
 import { DraftIngredient, DraftLayer, DraftSolvent } from "@/utils/interface/entryDraft.types";
 import { Lookups } from "@/utils/interface/lookup.types";
@@ -15,8 +16,9 @@ interface Props {
     onChange: (patch: Partial<DraftLayer>) => void;
 }
 
-/** สารตั้งต้นของ layer + ตัวทำละลาย */
+/** สารตั้งต้นของ layer + Solvent */
 export function IngredientsSection({ layer, lookups, onChange }: Props) {
+    const { t } = useT();
     const amountUnits = lookups.units.filter((u) => AMOUNT_QUANTITIES.includes(u.quantity));
     const solventMaterials = lookups.materials.filter((m) => m.category === "solvent");
 
@@ -40,13 +42,13 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
     return (
         <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-                <h3 className="m-0 text-[16px] font-semibold">สารตั้งต้น (Materials)</h3>
+                <h3 className="m-0 text-[16px] font-semibold">{t("Materials")}</h3>
                 <button
                     type="button"
                     onClick={() => onChange({ ingredients: [...layer.ingredients, { role: "precursor" }] })}
                     className={smallBtn}
                 >
-                    + เพิ่มสาร
+                    {t("+ Add material")}
                 </button>
             </div>
 
@@ -55,11 +57,11 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                     <table className="w-full min-w-[600px] border-collapse text-[14px]">
                         <thead>
                             <tr className="bg-[#FAFAFA] text-left text-[#6B6B6B]">
-                                <th className={th}>สาร</th>
+                                <th className={th}>{t("Material")}</th>
                                 <th className={th}>Role</th>
                                 <th className={th}>Amount</th>
                                 <th className={th}>Unit</th>
-                                <th className={th}><span className="sr-only">ลบ</span></th>
+                                <th className={th}><span className="sr-only">{t("Delete")}</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -67,7 +69,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                 <tr key={i} className="border-t border-[#F0F0F0]">
                                     <td className={td}>
                                         <MaterialInput
-                                            aria-label={`สารที่ ${i + 1}`}
+                                            aria-label={t("Material {n}", { n: i + 1 })}
                                             materialId={ing.material_id}
                                             materialName={ing.material_name}
                                             materials={lookups.materials}
@@ -77,7 +79,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                     </td>
                                     <td className={td}>
                                         <select
-                                            aria-label={`role ของสารที่ ${i + 1}`}
+                                            aria-label={t("Material {n} role", { n: i + 1 })}
                                             value={ing.role ?? ""}
                                             onChange={(e) => setIngredient(i, { role: e.target.value || null })}
                                             className={fieldClass}
@@ -88,7 +90,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                     </td>
                                     <td className={td}>
                                         <NumInput
-                                            aria-label={`ปริมาณสารที่ ${i + 1}`}
+                                            aria-label={t("Material {n} amount", { n: i + 1 })}
                                             value={{ value: ing.amount ?? null, min: null, max: null }}
                                             onChange={(r) => setIngredient(i, { amount: r.value })}
                                             className="w-24 font-mono"
@@ -96,7 +98,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                     </td>
                                     <td className={td}>
                                         <UnitSelect
-                                            aria-label={`หน่วยของสารที่ ${i + 1}`}
+                                            aria-label={t("Material {n} unit", { n: i + 1 })}
                                             value={ing.unit}
                                             units={amountUnits}
                                             grouped
@@ -106,7 +108,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                     <td className={`${td} text-right`}>
                                         <button
                                             type="button"
-                                            aria-label={`ลบสารที่ ${i + 1}`}
+                                            aria-label={t("Delete material {n}", { n: i + 1 })}
                                             onClick={() => onChange({ ingredients: layer.ingredients.filter((_, j) => j !== i) })}
                                             className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#B23B3B] hover:bg-[#FBEAEA] cursor-pointer"
                                         >
@@ -120,7 +122,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                 </div>
             ) : (
                 <div className="text-[14px] text-[#6B6B6B] border border-dashed border-[#D4D4D4] rounded-[10px] px-4 py-3">
-                    ยังไม่มีสาร · layer ที่ทำจากวัสดุสำเร็จรูป (เช่น FTO, Ag) ไม่ต้องใส่
+                    {t("No materials yet · layers made from a ready-made material (e.g. FTO, Ag) need none")}
                 </div>
             )}
 
@@ -132,7 +134,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                         {i > 0 && <span>:</span>}
                         <span className="inline-flex items-start gap-1">
                             <MaterialInput
-                                aria-label={`ตัวทำละลายที่ ${i + 1}`}
+                                aria-label={t("Solvent {n}", { n: i + 1 })}
                                 materialId={c.material_id}
                                 materialName={c.material_name}
                                 materials={solventMaterials}
@@ -140,14 +142,14 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                                 className="w-28"
                             />
                             <NumInput
-                                aria-label={`สัดส่วนตัวทำละลายที่ ${i + 1}`}
+                                aria-label={t("Solvent {n} ratio", { n: i + 1 })}
                                 value={{ value: c.ratio ?? null, min: null, max: null }}
                                 onChange={(r) => setComponent(i, { ratio: r.value })}
                                 className="w-14 text-center"
                             />
                             <button
                                 type="button"
-                                aria-label={`ลบตัวทำละลายที่ ${i + 1}`}
+                                aria-label={t("Delete solvent {n}", { n: i + 1 })}
                                 onClick={() => setSolvent({ components: solvent.components.filter((_, j) => j !== i) })}
                                 className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[#6B6B6B] hover:bg-[#EFEFEF] cursor-pointer"
                             >
@@ -158,7 +160,7 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                 ))}
                 {solvent.components.length > 0 && (
                     <select
-                        aria-label="หน่วยสัดส่วนตัวทำละลาย"
+                        aria-label={t("Solvent ratio unit")}
                         value={solvent.basis}
                         onChange={(e) => setSolvent({ basis: e.target.value as DraftSolvent["basis"] })}
                         className={fieldClass}
@@ -172,10 +174,10 @@ export function IngredientsSection({ layer, lookups, onChange }: Props) {
                     onClick={() => setSolvent({ components: [...solvent.components, { ratio: 1 }] })}
                     className="min-h-9 px-3 border border-[#D4D4D4] rounded-lg bg-white text-[14px] cursor-pointer hover:bg-[#F5F5F5]"
                 >
-                    + ตัวทำละลาย
+                    {t("+ Solvent")}
                 </button>
-                {solvent.components.length === 0 && <span className="text-[#6B6B6B]">ไม่มี</span>}
-                {fractions && <span className="text-[#6B6B6B]">→ เก็บเป็น {fractions}</span>}
+                {solvent.components.length === 0 && <span className="text-[#6B6B6B]">{t("None")}</span>}
+                {fractions && <span className="text-[#6B6B6B]">→ {t("stored as {value}", { value: fractions })}</span>}
             </div>
         </div>
     );

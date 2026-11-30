@@ -49,7 +49,7 @@ const AdminLoginPage = () => {
             flex flex-col w-full max-w-md p-8 rounded-lg
             ${isLargerThanSm ? 'mr-0' : 'mr-0'}
           `}>
-                        <h1 className="text-2xl font-bold text-center mb-8 text-[#000000]">การเข้าสู่ระบบ</h1>
+                        <h1 className="text-2xl font-bold text-center mb-8 text-[#000000]">Sign in</h1>
 
                     </div>
                 </div>

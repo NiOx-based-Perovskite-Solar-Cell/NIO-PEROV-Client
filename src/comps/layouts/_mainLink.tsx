@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { getToken, removeToken } from "@/utils/authToken";
 import jwt from "jsonwebtoken";
-import { tabDashboard } from "@/comps/layouts/tabRoute";
+import { tabAdmin, tabDashboard } from "@/comps/layouts/tabRoute";
 import { NioPerovLogo, NIO_PEROV_COLORS } from "@/comps/layouts/NioPerovLogo";
 import { IconLogout, IconArrowLeft } from "@tabler/icons-react";
+import { useT } from "@/i18n/LanguageContext";
+import { LanguageToggle } from "./LanguageToggle";
 
 interface MainLinkProps {
   label: string;
@@ -16,13 +18,26 @@ interface MainLinkProps {
 }
 
 interface SidebarUser {
+  userId: string;
   name: string;
   email: string;
   role: string;
+  canReadUsers: boolean; // เห็นหมวด Admin
+  canUpdateUsers: boolean; // ให้ยศ / ระงับบัญชีได้
+}
+
+interface TokenPayload {
+  user_id?: string | number;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  role?: string;
+  access?: Record<string, { read?: boolean; update?: boolean }>;
 }
 
 function SidebarLink({ label, route, icon }: MainLinkProps) {
   const router = useRouter();
+  const { t } = useT();
 
   // เช็คว่า Route ปัจจุบันตรงกับปุ่มนี้ไหม เพื่อทำ Highlight
   const isActive = router.pathname === route || router.pathname.startsWith(route + "/");
@@ -43,7 +58,7 @@ function SidebarLink({ label, route, icon }: MainLinkProps) {
           {icon}
         </span>
       )}
-      {label}
+      {t(label)}
     </Link>
   );
 }
@@ -59,19 +74,23 @@ export function useSidebarUser(): SidebarUser | null {
   const token = useSyncExternalStore(subscribeToken, getToken, () => null);
 
   return useMemo(() => {
-    const payload = token ? (jwt.decode(token) as Record<string, string> | null) : null;
+    const payload = token ? (jwt.decode(token) as TokenPayload | null) : null;
     if (!payload) return null;
     const fullName = [payload.first_name, payload.last_name].filter(Boolean).join(" ");
     return {
-      name: fullName || payload.email || "ผู้ใช้",
+      userId: payload.user_id !== undefined ? String(payload.user_id) : "",
+      name: fullName || payload.email || "User",
       email: payload.email || "",
       role: payload.role || "",
+      canReadUsers: payload.access?.users?.read === true,
+      canUpdateUsers: payload.access?.users?.update === true,
     };
   }, [token]);
 }
 
 function UserCard({ user }: { user: SidebarUser | null }) {
   const router = useRouter();
+  const { t } = useT();
 
   const handleLogout = () => {
     removeToken();
@@ -101,8 +120,8 @@ function UserCard({ user }: { user: SidebarUser | null }) {
       <button
         type="button"
         onClick={handleLogout}
-        title="ออกจากระบบ"
-        aria-label="ออกจากระบบ"
+        title={t("Sign out")}
+        aria-label={t("Sign out")}
         className="p-1.5 rounded-md cursor-pointer hover:bg-[#F0EFE9]"
         style={{ color: NIO_PEROV_COLORS.errorText }}
       >
@@ -114,6 +133,7 @@ function UserCard({ user }: { user: SidebarUser | null }) {
 
 export function Sidebar() {
   const user = useSidebarUser();
+  const { t } = useT();
 
   return (
     <aside
@@ -132,7 +152,7 @@ export function Sidebar() {
           className="px-6 pt-6 pb-2 text-[11px] tracking-[0.16em] uppercase"
           style={{ color: NIO_PEROV_COLORS.muted }}
         >
-          Dashboard
+          {t("Dashboard")}
         </p>
 
         <nav className="flex flex-col gap-1 px-3">
@@ -140,6 +160,22 @@ export function Sidebar() {
             <SidebarLink key={link.label} {...link} />
           ))}
         </nav>
+
+        {user?.canReadUsers && (
+          <>
+            <p
+              className="px-6 pt-6 pb-2 text-[11px] tracking-[0.16em] uppercase"
+              style={{ color: NIO_PEROV_COLORS.muted }}
+            >
+              {t("Admin")}
+            </p>
+            <nav className="flex flex-col gap-1 px-3">
+              {tabAdmin.map((link) => (
+                <SidebarLink key={link.label} {...link} />
+              ))}
+            </nav>
+          </>
+        )}
       </div>
 
       {/* Bottom Section: back to site & user profile */}
@@ -150,8 +186,11 @@ export function Sidebar() {
           style={{ color: NIO_PEROV_COLORS.muted }}
         >
           <IconArrowLeft size={14} />
-          กลับหน้าเว็บไซต์
+          {t("Back to website")}
         </Link>
+        <div className="px-2">
+          <LanguageToggle />
+        </div>
         <UserCard user={user} />
       </div>
     </aside>
@@ -162,6 +201,7 @@ export function Sidebar() {
 export function MobileTopBar() {
   const router = useRouter();
   const user = useSidebarUser();
+  const { t } = useT();
 
   return (
     <div className="md:hidden border-b bg-white" style={{ borderColor: NIO_PEROV_COLORS.border }}>
@@ -169,14 +209,17 @@ export function MobileTopBar() {
         <Link href="/dashboard">
           <NioPerovLogo size="sm" />
         </Link>
-        {user && (
-          <span className="text-[13px] truncate" style={{ color: NIO_PEROV_COLORS.ink }}>
-            {user.name}
-          </span>
-        )}
+        <div className="flex items-center gap-3 min-w-0">
+          {user && (
+            <span className="text-[13px] truncate" style={{ color: NIO_PEROV_COLORS.ink }}>
+              {user.name}
+            </span>
+          )}
+          <LanguageToggle />
+        </div>
       </div>
       <nav className="flex gap-5 px-4 overflow-x-auto">
-        {tabDashboard.map((link) => {
+        {[...tabDashboard, ...(user?.canReadUsers ? tabAdmin : [])].map((link) => {
           const isActive = router.pathname.startsWith(link.route);
           return (
             <Link
@@ -189,7 +232,7 @@ export function MobileTopBar() {
                 borderColor: isActive ? NIO_PEROV_COLORS.accent : "transparent",
               }}
             >
-              {link.label}
+              {t(link.label)}
             </Link>
           );
         })}

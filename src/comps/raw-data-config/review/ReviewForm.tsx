@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { IconAlertTriangle, IconCheck, IconX } from "@tabler/icons-react";
 import { useNotification } from "@/comps/noti/notiComp";
+import { useT } from "@/i18n/LanguageContext";
 import { createPaperEntry, searchPapers, updatePaperEntry } from "@/utils/api/paper";
 import { normalizeDoi } from "@/utils/doi";
 import { NEW_DRAFT_KEY, clearDraft, useEntryDraftPage } from "@/utils/entryDraft";
@@ -28,6 +29,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: "er
 export function ReviewForm({ paperId }: { paperId?: string }) {
     const router = useRouter();
     const { showNotification } = useNotification();
+    const { t } = useT();
     const { draft, clear, restored, loadError, basePath } = useEntryDraftPage(paperId);
     const { lookups, error: lookupError } = useLookups();
 
@@ -49,16 +51,16 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
     }, [doi, paperId]);
 
     if (!draft) return <DraftLoading error={loadError} />;
-    if (lookupError) return <div className="py-20 text-center text-[#B23B3B]">โหลด dictionary ไม่สำเร็จ</div>;
+    if (lookupError) return <div className="py-20 text-center text-[#B23B3B]">{t("Failed to load the dictionary")}</div>;
     if (!lookups) return <DraftLoading error={false} />;
 
-    const issues: Issue[] = reviewDraft(draft, lookups);
+    const issues: Issue[] = reviewDraft(draft, lookups, t);
     if (duplicate?.doi === doi && duplicate.paper) {
         issues.unshift({
             id: "doi-duplicate",
             level: "error",
-            title: `DOI ซ้ำกับ paper ที่มีอยู่แล้ว (paper ${duplicate.paper.paper_id})`,
-            detail: "เปิดแก้ paper เดิมแทนการเพิ่มใหม่",
+            title: t("DOI already used by an existing paper (paper {id})", { id: duplicate.paper.paper_id }),
+            detail: t("Edit the existing paper instead of adding a new one"),
             step: "",
         });
     }
@@ -84,14 +86,14 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
             const body = buildSubmitBody(draft);
             const res = paperId ? await updatePaperEntry(paperId, body) : await createPaperEntry(body);
             if (!res?.success) {
-                showNotification("ส่งไม่สำเร็จ", String(res?.message ?? "เกิดข้อผิดพลาดจาก server"), "error");
+                showNotification(t("Submit failed"), String(res?.message ?? t("Server error")), "error");
                 return;
             }
             clearDraft(paperId ?? NEW_DRAFT_KEY); // ส่งแล้ว ไม่ต้องเก็บในเครื่องอีก
-            showNotification("บันทึกแล้ว", `paper ${res.data.doi} · ${res.data.sample_count} samples เข้าฐานข้อมูลแล้ว`, "success");
+            showNotification(t("Saved"), t("Paper {doi} · {n} samples saved to the database", { doi: res.data.doi, n: res.data.sample_count }), "success");
             router.push("/dashboard/raw-data");
         } catch {
-            showNotification("ส่งไม่สำเร็จ", "เชื่อมต่อ server ไม่ได้ ข้อมูลยังอยู่ในเครื่อง ลองใหม่ได้", "error");
+            showNotification(t("Submit failed"), t("Could not reach the server. Your draft is still saved in this browser, so you can try again."), "error");
         } finally {
             setSubmitting(false);
         }
@@ -101,7 +103,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
         <div className="flex flex-col gap-6 text-[#1F1F1F] max-w-[1080px]">
             <EntryHeader
                 draft={draft}
-                crumb={draft.paper.doi || "(ยังไม่ใส่ DOI)"}
+                crumb={draft.paper.doi || t("(no DOI yet)")}
                 title={{ base: "Review ", accent: "& Submit" }}
                 step={[5]}
                 restored={restored}
@@ -112,7 +114,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                 <Stat label="Samples" value={draft.samples.length} />
                 <Stat label="Layers" value={layerCount} />
                 <Stat label="Errors" value={errors.length} tone="error" />
-                <Stat label="Warnings ต้องยืนยัน" value={unconfirmed.length} tone="warning" />
+                <Stat label={t("Warnings to confirm")} value={unconfirmed.length} tone="warning" />
             </div>
 
             {/* QC */}
@@ -124,7 +126,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                         <IconX size={18} stroke={2.5} className="shrink-0 mt-0.5" />
                         <span>
                             <b>{issue.title}</b>{issue.detail && <> · {issue.detail}</>} ·{" "}
-                            <Link href={fixLink(issue)} className="font-semibold text-[#8A2B2B] underline">ไปแก้</Link>
+                            <Link href={fixLink(issue)} className="font-semibold text-[#8A2B2B] underline">{t("Fix")}</Link>
                         </span>
                     </div>
                 ))}
@@ -139,7 +141,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                         />
                         <span>
                             <b>{issue.title}</b>{issue.detail && <> · {issue.detail}</>} ·{" "}
-                            <Link href={fixLink(issue)}>ไปแก้</Link>
+                            <Link href={fixLink(issue)}>{t("Fix")}</Link>
                         </span>
                     </label>
                 ))}
@@ -147,7 +149,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                 {issues.length === 0 && (
                     <div className="flex gap-3 items-start px-4 py-3 bg-[#EEF7F1] rounded-[10px] text-[14px] leading-[22px] text-[#1E6B3A]">
                         <IconCheck size={18} stroke={2.5} className="shrink-0 mt-0.5" />
-                        <span>วัสดุทุกตัวอยู่ใน dictionary · ค่าทุกตัวอยู่ในช่วงที่เป็นไปได้ · J-V ครบและสอดคล้องกัน</span>
+                        <span>{t("All materials are in the dictionary · all values are within valid ranges · J-V values are complete and consistent")}</span>
                     </div>
                 )}
             </section>
@@ -155,7 +157,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
             {/* ความต่างระหว่าง sample */}
             {diff.length > 0 && (
                 <section className="bg-white border border-[#ECECEC] rounded-xl p-7 flex flex-col gap-3">
-                    <h2 className="m-0 text-[24px] leading-8 font-semibold" style={serif}>ความต่างระหว่าง sample</h2>
+                    <h2 className="m-0 text-[24px] leading-8 font-semibold" style={serif}>{t("Differences between samples")}</h2>
                     <div className="overflow-x-auto border border-[#ECECEC] rounded-[10px]">
                         <table className="w-full min-w-[560px] border-collapse text-[14px]">
                             <thead>
@@ -182,16 +184,16 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                             </tbody>
                         </table>
                     </div>
-                    <p className="m-0 text-[13px] text-[#6B6B6B]">แสดงเฉพาะ layer ที่ต่างกัน · ช่องสีฟ้า = ต่างจาก {draft.samples.some((s) => s.is_control) ? "sample control" : "sample แรก"}</p>
+                    <p className="m-0 text-[13px] text-[#6B6B6B]">{t("Only layers that differ are shown · blue cell = differs from")} {draft.samples.some((s) => s.is_control) ? t("the control sample") : t("the first sample")}</p>
                 </section>
             )}
 
             <div className="flex flex-wrap gap-6">
                 {/* วัสดุใหม่ */}
                 <section className="flex-[1_1_320px] bg-white border border-[#ECECEC] rounded-xl p-7 flex flex-col gap-3">
-                    <h2 className="m-0 text-[22px] leading-[30px] font-semibold" style={serif}>วัสดุใหม่ที่จะสร้าง</h2>
+                    <h2 className="m-0 text-[22px] leading-[30px] font-semibold" style={serif}>{t("New materials to be created")}</h2>
                     {created.length === 0 ? (
-                        <p className="m-0 text-[14px] text-[#6B6B6B]">ไม่มี · ทุก layer ใช้วัสดุที่มีในฐานข้อมูลแล้ว</p>
+                        <p className="m-0 text-[14px] text-[#6B6B6B]">{t("None · every layer uses a material already in the database")}</p>
                     ) : created.map((m) => (
                         <div key={m.name} className="flex flex-col gap-1 px-3.5 py-2.5 border border-[#ECECEC] rounded-[10px] text-[14px]">
                             <span><b className="font-mono">{m.name}</b> · perovskite · sample {m.samples.join(", ")}</span>
@@ -199,37 +201,37 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                         </div>
                     ))}
                     <p className="m-0 text-[13px] leading-5 text-[#6B6B6B]">
-                        perovskite ที่ยังไม่มี composition นี้ในฐานข้อมูลจะถูกสร้างเป็น material ใหม่พร้อมสัดส่วนไอออนตอนส่ง
-                        ถ้ามีคนเพิ่มสูตรเดียวกันไว้ก่อน ระบบจะใช้ของเดิมแทน
+                        {t("A perovskite whose composition is not in the database yet is created as a new material, with its ion ratios, on submit.")}{" "}
+                        {t("If someone has already added the same formula, the existing one is used instead.")}
                     </p>
                 </section>
 
                 {/* สิ่งที่จะเกิดตอนส่ง */}
                 <section className="flex-[1_1_320px] bg-white border border-[#ECECEC] rounded-xl p-7 flex flex-col gap-3">
-                    <h2 className="m-0 text-[22px] leading-[30px] font-semibold" style={serif}>เมื่อกดส่ง</h2>
+                    <h2 className="m-0 text-[22px] leading-[30px] font-semibold" style={serif}>{t("On submit")}</h2>
                     <ul className="m-0 pl-5 flex flex-col gap-1.5 text-[14px] leading-[22px]">
-                        <li>{paperId ? "แก้ข้อมูล paper เดิม" : "สร้าง paper ใหม่"} <span className="font-mono">{doi || "-"}</span></li>
+                        <li>{paperId ? t("Update existing paper") : t("Create new paper")} <span className="font-mono">{doi || "-"}</span></li>
                         <li>
-                            {draft.samples.filter((s) => !s.sample_id).length} sample ใหม่
-                            {draft.samples.some((s) => s.sample_id) && <> · {draft.samples.filter((s) => s.sample_id).length} sample เดิม (stack และผลวัดเดิม<b>ถูกแทนที่</b>ด้วยค่าในหน้านี้)</>}
+                            {t("{n} new samples", { n: draft.samples.filter((s) => !s.sample_id).length })}
+                            {draft.samples.some((s) => s.sample_id) && <> · {t("{n} existing samples (their stack and measurements are replaced by the values on this page)", { n: draft.samples.filter((s) => s.sample_id).length })}</>}
                         </li>
-                        <li>บันทึกทั้งหมดใน transaction เดียว ถ้ามีจุดไหนผิด จะไม่มีอะไรถูกบันทึก</li>
-                        <li>ส่งสำเร็จแล้ว ข้อมูลที่พักไว้ในเครื่องจะถูกลบ</li>
+                        <li>{t("Everything is saved in a single transaction. If anything fails, nothing is saved.")}</li>
+                        <li>{t("After a successful submit, the draft saved in this browser is deleted.")}</li>
                     </ul>
                 </section>
             </div>
 
             <div className="flex flex-wrap gap-3 justify-end items-center">
                 {errors.length > 0 ? (
-                    <span className="text-[13px] text-[#B23B3B] inline-flex items-center gap-1"><IconAlertTriangle size={14} /> แก้ error อีก {errors.length} ข้อก่อนจึงส่งได้</span>
+                    <span className="text-[13px] text-[#B23B3B] inline-flex items-center gap-1"><IconAlertTriangle size={14} /> {t("Fix {n} more error(s) before submitting", { n: errors.length })}</span>
                 ) : unconfirmed.length > 0 && (
-                    <span className="text-[13px] text-[#9A450C]">ยืนยัน warning อีก {unconfirmed.length} ข้อก่อนจึงส่งได้</span>
+                    <span className="text-[13px] text-[#9A450C]">{t("Confirm {n} more warning(s) before submitting", { n: unconfirmed.length })}</span>
                 )}
                 <Link
                     href={`${basePath}/results`}
                     className="inline-flex items-center h-11 px-5 rounded-[10px] border border-[#D4D4D4] bg-white text-[#2B2B2B] text-[14px]"
                 >
-                    ← ย้อนกลับ
+                    {t("← Back")}
                 </Link>
                 <button
                     type="button"
@@ -237,7 +239,7 @@ export function ReviewForm({ paperId }: { paperId?: string }) {
                     disabled={!canSubmit}
                     className="h-11 px-[22px] rounded-[10px] bg-[#2F6FDB] hover:bg-[#1F55B0] text-white font-semibold text-[14px] cursor-pointer disabled:bg-[#A8C0EC] disabled:cursor-default"
                 >
-                    {submitting ? "กำลังส่ง…" : "ส่งเข้าฐานข้อมูล"}
+                    {submitting ? t("Submitting…") : t("Submit to database")}
                 </button>
             </div>
         </div>

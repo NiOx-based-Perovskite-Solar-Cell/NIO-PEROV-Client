@@ -8,6 +8,7 @@ import Script from "next/script";
 // import '@mantine/core/styles.css';
 // import '@mantine/dates/styles.css';
 import { NotificationProvider } from "@/comps/noti/notiComp";
+import { LanguageProvider } from "@/i18n/LanguageContext";
 
 const App = ({
   Component,
@@ -110,11 +111,13 @@ const App = ({
             )} */}
       {hasToken && (
         <div style={{ fontFamily: "Noto Sans Thai, sans-serif" }}>
-          <NotificationProvider>
-            {isRefreshingToken && isRender && (
-              <Component {...pageProps} data={data} setData={setData} />
-            )}
-          </NotificationProvider>
+          <LanguageProvider>
+            <NotificationProvider>
+              {isRefreshingToken && isRender && (
+                <Component {...pageProps} data={data} setData={setData} />
+              )}
+            </NotificationProvider>
+          </LanguageProvider>
         </div>
       )}
     </>
