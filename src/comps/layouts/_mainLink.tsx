@@ -24,6 +24,7 @@ interface SidebarUser {
   role: string;
   canReadUsers: boolean; // เห็นหมวด Admin
   canUpdateUsers: boolean; // ให้ยศ / ระงับบัญชีได้
+  canManageLookups: boolean; // เพิ่ม / แก้ / ลบข้อมูลตั้งต้น (unit, vendor, ...)
 }
 
 interface TokenPayload {
@@ -84,6 +85,8 @@ export function useSidebarUser(): SidebarUser | null {
       role: payload.role || "",
       canReadUsers: payload.access?.users?.read === true,
       canUpdateUsers: payload.access?.users?.update === true,
+      // ยังไม่มี resource แยกสำหรับข้อมูลตั้งต้น -> ใช้สิทธิ์เดียวกับจัดการผู้ใช้ (seed: admin เท่านั้น)
+      canManageLookups: payload.access?.users?.update === true,
     };
   }, [token]);
 }

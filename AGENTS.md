@@ -2,7 +2,9 @@
 
 
 ## Overview
-โปรเจกต์นี้เป็นโปรเจกต์สำหรับการทำ MCP Client เพื่อไปต่อ MCP Server ต่างๆ แต่เบื้องต้นคือเป็น MCP Client Chat bot
+โปรเจกต์นี้คือหน้าเว็บ (Next.js Pages Router) ของ NIO-PEROV — ระบบรวบรวม จัดการ และแสดงผลข้อมูลงานวิจัย perovskite solar cell
+มีหน้า public (visualize, methods, raw-data) และ dashboard หลัง login ด้วย Google สำหรับกรอก/แก้ข้อมูล paper → sample → layer stack, ผลวัด, stability และจัดการผู้ใช้
+เรียก API จาก nio-perov-server (NestJS) ตรงจาก browser — รายละเอียดดู `CLAUDE.md`
 
 ## สิ่งที่ควรรู้
 คุณควรดู example file ในแต่ละโฟลเดอร์ เพื่อให้โค้ดไปในทิศทางเดียวกัน และไม่เขียนโค้ดที่ overcook เกินไป เน้นให้อ่านง่าย เขียนต่อง่าย แต่ยังมีประสิทธิภาพ

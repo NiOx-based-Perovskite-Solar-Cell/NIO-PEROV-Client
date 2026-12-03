@@ -1,10 +1,10 @@
 import React from "react";
 import { useT } from "@/i18n/LanguageContext";
-import { IconArrowDown, IconArrowUp, IconTrash } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconInfoCircle, IconTrash } from "@tabler/icons-react";
 import { DraftProcessParam, DraftProcessStep } from "@/utils/interface/entryDraft.types";
 import { Lookups, Unit } from "@/utils/interface/lookup.types";
 import { NumInput, UnitSelect, fieldClass } from "./inputs";
-import { baseUnit, formatRange, humanize, unitsOfQuantity } from "./stack";
+import { PARAM_HINTS, baseUnit, formatRange, humanize, unitsOfQuantity } from "./stack";
 
 const iconBtn = "w-9 h-9 inline-flex items-center justify-center rounded-lg cursor-pointer disabled:opacity-30 disabled:cursor-default";
 
@@ -77,6 +77,10 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                         .filter((p) => !template.some((t) => t.param === p.param))
                         .map((p) => ({ name: p.param, defaultUnit: p.unit ?? null })),
                 ];
+                // คำอธิบายของ param ที่ตีความได้หลายแบบ (เช่นเวลาหยด antisolvent)
+                const hints = rows
+                    .map(({ name }) => ({ name, hint: type ? PARAM_HINTS[`${type.code}.${name}`] : undefined }))
+                    .filter((h): h is { name: string; hint: string } => !!h.hint);
 
                 return (
                     <div key={i} className="flex flex-col gap-3 border border-[#ECECEC] rounded-[10px] px-4 py-3">
@@ -160,6 +164,13 @@ export function ProcessSteps({ steps, lookups, onChange }: Props) {
                                 })}
                             </div>
                         )}
+
+                        {hints.map(({ name, hint }) => (
+                            <p key={name} className="m-0 ml-9 flex gap-2 items-start bg-[#EEF4FD] rounded-lg px-3 py-2 text-[13px] leading-5 text-[#1F4F9E]">
+                                <IconInfoCircle size={16} className="shrink-0 mt-0.5" />
+                                <span><b>{humanize(name)}:</b> {t(hint)}</span>
+                            </p>
+                        ))}
                     </div>
                 );
             })}

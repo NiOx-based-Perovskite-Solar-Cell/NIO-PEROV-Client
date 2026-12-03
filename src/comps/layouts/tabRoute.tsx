@@ -4,6 +4,7 @@ import {
     IconAdjustmentsHorizontal,
     IconRobot,
     IconUserShield,
+    IconDatabaseEdit,
 } from "@tabler/icons-react";
 
 export const tabDashboard = [
@@ -40,5 +41,10 @@ export const tabAdmin = [
         label: "Users & Roles",
         route: "/dashboard/admin/users",
         icon: <IconUserShield size={18} stroke={1.8} />,
+    },
+    {
+        label: "Reference Data",
+        route: "/dashboard/admin/lookups",
+        icon: <IconDatabaseEdit size={18} stroke={1.8} />,
     },
 ];

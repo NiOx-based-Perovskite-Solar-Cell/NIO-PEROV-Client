@@ -85,6 +85,25 @@ export function applyTemplate(arch: Architecture, layers: DraftLayer[] = []): Dr
     return renumber([...ordered, ...layers.filter((l) => !l.role)]);
 }
 
+/**
+ * เติม layer ว่างของ role ที่ template มีแต่ stack ยังไม่มี (เช่น HTL treatment ที่ไม่ถูกบันทึกเพราะว่าง)
+ * ต่อไว้หลัง layer สุดท้ายของ role ก่อนหน้าใน template - ไม่สลับลำดับ layer เดิม
+ */
+export function fillTemplateGaps(arch: Architecture, layers: DraftLayer[]): DraftLayer[] {
+    const roles = STACK_TEMPLATE[arch];
+    const result = [...layers];
+    roles.forEach((role, i) => {
+        if (result.some((l) => l.role === role)) return;
+        let at = 0;
+        for (let j = i - 1; j >= 0; j--) {
+            const last = result.map((l) => l.role).lastIndexOf(roles[j]);
+            if (last >= 0) { at = last + 1; break; }
+        }
+        result.splice(at, 0, emptyLayer(role));
+    });
+    return renumber(result);
+}
+
 /** layer ที่ยังไม่ได้กรอกอะไรเลย (เช่น treatment ที่ paper ไม่มี) - ไม่ถูกส่งตอน Review */
 export const isEmptyLayer = (l: DraftLayer) =>
     !l.material_id && !l.material_name && l.thickness_nm == null && l.thickness_min_nm == null &&
@@ -98,7 +117,7 @@ export function layerSignature(l: DraftLayer | undefined) {
         l.material_id ? null : l.composition?.map((c) => [c.site, c.ion, c.fraction]) ?? null,
         l.thickness_nm ?? null, l.thickness_min_nm ?? null, l.thickness_max_nm ?? null,
         l.solvent?.components.map((c) => [c.material_id ?? c.material_name, c.ratio]) ?? null,
-        l.ingredients.map((i) => [i.material_id ?? i.material_name, i.role, i.amount, i.unit]),
+        l.ingredients.map((i) => [i.material_id ?? i.material_name, i.role, i.amount, i.unit, i.vendor_id ?? null, i.purity_pct ?? null, i.grade || null]),
         l.process_steps.map((s) => [s.process_type_id, s.params.map((p) => [p.param, p.value, p.value_min, p.value_max, p.unit])]),
     ]);
 }
@@ -161,4 +180,16 @@ export const baseUnit = (units: Unit[], quantity: string) =>
 export const humanize = (code: string) => {
     const t = code.toLowerCase().replace(/_/g, " ");
     return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+// ---------- คำอธิบายช่องกรอก parameter ของ process ----------
+
+/**
+ * ความหมายของ parameter ที่อ่านจากชื่ออย่างเดียวแล้วตีความได้หลายแบบ - แสดงใต้ช่องกรอก
+ * key = "<process_type.code>.<param>" (ข้อความเป็นภาษาอังกฤษ แปลผ่าน t())
+ */
+export const PARAM_HINTS: Record<string, string> = {
+    "ANTISOLVENT.drip_time":
+        "Seconds from the moment spinning starts (t = 0, counting all spin steps) until the antisolvent is dropped. " +
+        "If the paper says \"X s before the end\", enter total spin time − X (e.g. 10 s at 1000 rpm + 30 s at 5000 rpm, dripped 10 s before the end → 40 − 10 = 30 s).",
 };

@@ -48,8 +48,23 @@ export function NumInput({ value, onChange, allowRange = false, className = "", 
 
 /**
  * ชื่อวัสดุ: พิมพ์แล้วเลือกจาก dictionary (datalist)
- * ชื่อตรงกับ dictionary -> ได้ material_id, ไม่ตรง -> เก็บชื่อที่พิมพ์ไว้และเตือน
+ * ชื่อตรงกับ dictionary -> ได้ material_id, ไม่ตรง -> เก็บชื่อที่พิมพ์ไว้และเตือน (ส่งไม่ได้จนกว่า admin จะเพิ่มวัสดุ)
+ * จับคู่ได้ทั้งชื่อเต็ม, ชื่อย่อในวงเล็บ ("CB" -> "Chlorobenzene (CB)") และสูตร ("H2O" -> "Deionized water (DI water)")
  */
+const ABBR = /\(([^()]+)\)\s*$/;
+
+/** หาวัสดุจากข้อความที่พิมพ์: ชื่อตรงตัวก่อน แล้วค่อยชื่อย่อในวงเล็บ แล้วค่อยสูตร (ต้องเจอตัวเดียว ไม่งั้นถือว่าไม่เจอ) */
+function findMaterial(materials: Material[], text: string): Material | undefined {
+    const key = text.trim().toLowerCase();
+    if (!key) return undefined;
+    const exact = materials.find((m) => m.name.toLowerCase() === key);
+    if (exact) return exact;
+    const byAbbr = materials.filter((m) => ABBR.exec(m.name)?.[1].toLowerCase() === key);
+    if (byAbbr.length === 1) return byAbbr[0];
+    const byFormula = materials.filter((m) => m.formula?.toLowerCase() === key);
+    return byFormula.length === 1 ? byFormula[0] : undefined;
+}
+
 export function MaterialInput({ materialId, materialName, materials, onChange, className = "", ...rest }: {
     materialId?: number | null;
     materialName?: string | null;
@@ -70,16 +85,28 @@ export function MaterialInput({ materialId, materialName, materials, onChange, c
                 value={shown}
                 aria-invalid={unknown}
                 onChange={(e) => {
+                    // ระหว่างพิมพ์จับคู่เฉพาะชื่อเต็ม (ไม่งั้นพิมพ์ "PC" ของ "PCBM" จะถูกเปลี่ยนเป็น Propylene carbonate กลางคัน)
                     const text = e.target.value;
                     const found = materials.find((m) => m.name.toLowerCase() === text.trim().toLowerCase());
                     onChange({ material_id: found?.material_id ?? null, material_name: found ? found.name : text || null });
                 }}
+                onBlur={(e) => {
+                    // ออกจากช่องแล้ว: ลองจับคู่ชื่อย่อ / สูตรด้วย ("CB", "H2O")
+                    rest.onBlur?.(e);
+                    if (materialId) return;
+                    const found = findMaterial(materials, e.target.value);
+                    if (found) onChange({ material_id: found.material_id, material_name: found.name });
+                }}
                 className={`${fieldClass} font-mono ${unknown ? "border-[#C9821A] bg-[#FFFBF3]" : ""} ${className}`}
             />
             <datalist id={listId}>
-                {materials.map((m) => <option key={m.material_id} value={m.name}>{m.category ?? ""}</option>)}
+                {materials.map((m) => (
+                    <option key={m.material_id} value={m.name}>
+                        {[m.category, m.formula && m.formula !== m.name ? m.formula : null].filter(Boolean).join(" · ")}
+                    </option>
+                ))}
             </datalist>
-            {unknown && <span className="text-[12px] text-[#9A450C]">{t("Not in the dictionary · add this material to the database before submitting")}</span>}
+            {unknown && <span className="text-[12px] text-[#9A450C]">{t("Not in the dictionary · ask an admin to add this material (Admin → Reference Data), then pick it from the list")}</span>}
         </div>
     );
 }

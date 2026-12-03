@@ -31,7 +31,15 @@ function toSubmitLayer(l: DraftLayer): SubmitLayer {
         solvent: solvent?.length ? { basis: l.solvent!.basis, components: solvent } : null,
         ingredients: l.ingredients
             .filter((i) => i.material_id || i.amount != null)
-            .map((i) => ({ material_id: i.material_id ?? null, role: i.role ?? null, amount: i.amount ?? null, unit: i.unit ?? null })),
+            .map((i) => ({
+                material_id: i.material_id ?? null,
+                role: i.role ?? null,
+                amount: i.amount ?? null,
+                unit: i.unit ?? null,
+                vendor_id: i.vendor_id ?? null,
+                purity_pct: i.purity_pct ?? null,
+                grade: i.grade?.trim() || null,
+            })),
         process_steps: l.process_steps
             .filter((st) => st.process_type_id)
             .map((st, k) => ({
@@ -149,7 +157,7 @@ export function reviewDraft(draft: EntryDraft, lookups: Lookups, t: TFunction = 
                     }
                 }
             } else if (l.material_name && !l.material_id) {
-                add({ id: lid("material"), level: "error", title: `${where} · ${t("material \"{name}\" is not in the dictionary", { name: l.material_name ?? "" })}`, detail: t("Pick from the list, or add the material to the database first"), step: "stack" });
+                add({ id: lid("material"), level: "error", title: `${where} · ${t("material \"{name}\" is not in the dictionary", { name: l.material_name ?? "" })}`, detail: t("Pick from the list, or ask an admin to add the material (Admin → Reference Data)"), step: "stack" });
             }
             if (!l.material_id && !l.material_name) {
                 add({ id: lid("no-material"), level: "warning", title: `${where} · ${t("no material specified")}`, step: "stack" });
@@ -158,10 +166,16 @@ export function reviewDraft(draft: EntryDraft, lookups: Lookups, t: TFunction = 
                 add({ id: lid("thickness"), level: "warning", title: `${where} · ${t("no thickness specified")}`, detail: t("Confirm the paper doesn't report it (or tick \"Not reported in paper\" on the stack page)"), step: "stack" });
             }
             if (l.ingredients.some((i) => i.material_name && !i.material_id)) {
-                add({ id: lid("ingredient"), level: "error", title: `${where} · ${t("has a material that is not in the dictionary")}`, step: "stack" });
+                add({ id: lid("ingredient"), level: "error", title: `${where} · ${t("has a material that is not in the dictionary")}`, detail: t("Pick from the list, or ask an admin to add the material (Admin → Reference Data)"), step: "stack" });
             }
             if (l.ingredients.some((i) => !i.material_id && i.amount != null)) {
                 add({ id: lid("ingredient-empty"), level: "error", title: `${where} · ${t("has a material row with an amount but no material")}`, step: "stack" });
+            }
+            if (l.ingredients.some((i) => !i.material_id && (i.vendor_id || i.purity_pct != null || i.grade?.trim()))) {
+                add({ id: lid("ingredient-source"), level: "error", title: `${where} · ${t("has a vendor / purity / grade but no material")}`, step: "stack" });
+            }
+            if (l.ingredients.some((i) => i.purity_pct != null && (i.purity_pct < 0 || i.purity_pct > 100))) {
+                add({ id: lid("purity"), level: "error", title: `${where} · ${t("purity must be between 0 and 100%")}`, step: "stack" });
             }
             if (l.solvent?.components.some((c) => !c.material_id || c.ratio == null || c.ratio <= 0)) {
                 add({ id: lid("solvent"), level: "error", title: `${where} · ${t("incomplete solvent")}`, detail: t("Every solvent must be picked from the dictionary with a ratio above 0"), step: "stack" });

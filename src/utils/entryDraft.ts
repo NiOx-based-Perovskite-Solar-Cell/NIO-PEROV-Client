@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { DraftLayer, DraftSample, EntryDraft } from "@/utils/interface/entryDraft.types";
-import { PaperDetail } from "@/utils/interface/paper.types";
+import { Architecture, PaperDetail } from "@/utils/interface/paper.types";
 import { getDevice, getPaperDetail } from "@/utils/api/paper";
 import { Lang, dateLocale } from "@/i18n/LanguageContext";
+import { fillTemplateGaps, stackArchitecture } from "@/comps/raw-data-config/stack/stack";
 
 // เก็บข้อมูลที่กรอกค้างไว้ใน localStorage: รีเฟรช / ปิดแท็บแล้วไม่หาย
 // ไม่มีวันหมดอายุ - อยู่จนกว่าจะกดล้างค่า หรือส่งเข้าฐานข้อมูลในขั้น Review
@@ -161,6 +162,10 @@ function layerFromServer(layer: ServerRow): DraftLayer {
             role: i.role,
             amount: num(i.amount),
             unit: i.unit,
+            vendor_id: i.vendor_id ?? null,
+            vendor_name: i.vendor_name ?? null,
+            purity_pct: num(i.purity_pct),
+            grade: i.grade ?? null,
         })),
         process_steps: (layer.process_steps ?? []).map((st: ServerRow) => ({
             step_order: st.step_order,
@@ -178,6 +183,13 @@ function layerFromServer(layer: ServerRow): DraftLayer {
             })),
         })),
     };
+}
+
+// layer ว่าง (เช่น HTL treatment ที่ paper ไม่มี) ไม่ถูกบันทึก -> ตอนเปิดมาแก้ เติมช่องตาม template กลับให้
+// ผู้ใช้จะได้เห็นครบทุก role เหมือนตอนเพิ่ม paper ใหม่ (ช่องที่ยังว่างจะไม่ถูกส่งอยู่แล้ว)
+function withTemplateSlots(layers: DraftLayer[], arch: Architecture | null): DraftLayer[] {
+    const architecture = arch ?? stackArchitecture(layers);
+    return layers.length && architecture ? fillTemplateGaps(architecture, layers) : layers;
 }
 
 /**
@@ -207,7 +219,10 @@ export async function fetchDraftFromServer(paperId: string): Promise<EntryDraft 
             sample_id: data.sample_id,
             label: data.label ?? "",
             is_control: data.is_control,
-            layers: (data.layers ?? []).map(layerFromServer),
+            layers: withTemplateSlots(
+                (data.layers ?? []).map(layerFromServer),
+                data.architecture ?? paper.samples[0]?.architecture ?? null,
+            ),
             measurements: (data.measurements ?? []).map((m: ServerRow) => ({
                 property_id: m.property_id,
                 property_code: m.property_code,

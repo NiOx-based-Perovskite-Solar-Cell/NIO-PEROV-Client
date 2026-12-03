@@ -29,6 +29,11 @@ export interface DraftIngredient {
     solvent_system_id?: number | null;
     amount?: number | null;
     unit?: string | null;
+    // ซื้อจากไหน -> server จับคู่ / สร้าง material_source (vendor + purity + grade)
+    vendor_id?: number | null;
+    vendor_name?: string | null; // ไว้แสดงผล
+    purity_pct?: number | null;
+    grade?: string | null;
 }
 
 export interface DraftSolventComponent {

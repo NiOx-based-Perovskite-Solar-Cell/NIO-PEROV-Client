@@ -11,6 +11,7 @@ export interface Material {
     material_id: number;
     name: string;
     category: string | null;
+    form?: string | null;
     formula: string | null;
     is_perovskite: boolean;
 }
@@ -47,10 +48,36 @@ export interface Lookups {
     properties: Property[];
     materials: Material[];
     processTypes: ProcessType[];
+    vendors: Vendor[];
 }
 
 export interface ResolvedComposition {
     composition: Omit<CompositionRow, "material_id">[] | null; // null = แยกสูตรไม่ได้
     sums: Record<"A" | "B" | "X", number> | null;
     material: { material_id: number; name: string } | null; // null = ยังไม่มีวัสดุที่ composition นี้
+}
+
+export interface Vendor {
+    vendor_id: number;
+    name: string;
+    country: string | null;
+}
+
+export interface MaterialSource {
+    source_id: number;
+    material_id: number;
+    vendor_id: number | null;
+    purity_pct: number | null;
+    grade: string | null;
+    material_name?: string | null; // join มาจาก search
+    vendor_name?: string | null;
+}
+
+// query ของ GET /<lookup> (หน้า admin)
+export interface LookupSearchParams {
+    keyword?: string;
+    sort_by?: string;
+    sort_order?: "ASC" | "DESC";
+    limit?: number;
+    offset?: number;
 }

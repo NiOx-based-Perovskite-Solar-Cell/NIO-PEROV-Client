@@ -21,6 +21,7 @@ interface EntryHeaderProps {
 export function EntryHeader({ draft, crumb, title, step, restored, onClear }: EntryHeaderProps) {
     const { showNotification } = useNotification();
     const { t, lang } = useT();
+    const basePath = `/dashboard/raw-data/${draft.paper_id ?? "new"}`;
 
     const handleClear = async () => {
         if (!window.confirm(t("Clear everything entered for this paper? (all steps, all samples)"))) return;
@@ -39,8 +40,9 @@ export function EntryHeader({ draft, crumb, title, step, restored, onClear }: En
                     <SectionHeading base={title.base} accent={title.accent} />
                 </div>
                 <div className="flex items-center gap-3 text-[13px] text-[#6B6B6B]">
-                    <span>
-                        {t("Saved in this browser {time}", { time: draftSavedAtText(draft.updated_at, lang) })}
+                    {/* ไม่มีปุ่ม save - ทุกการแก้ถูกบันทึกในเบราว์เซอร์ทันที */}
+                    <span role="status">
+                        {t("Auto-saved in this browser {time}", { time: draftSavedAtText(draft.updated_at, lang) })}
                     </span>
                     <button
                         type="button"
@@ -62,7 +64,7 @@ export function EntryHeader({ draft, crumb, title, step, restored, onClear }: En
                 </div>
             )}
 
-            <EntrySteps current={step} />
+            <EntrySteps current={step} basePath={basePath} />
         </>
     );
 }

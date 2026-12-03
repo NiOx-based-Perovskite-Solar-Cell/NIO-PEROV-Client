@@ -102,12 +102,7 @@ function StabilityCard({ index, test, onChange, onRemove }: {
             </div>
 
             <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">
-                <Field id={id("atm")} label="Atmosphere">
-                    <Choice id={id("atm")} value={test.atmosphere} options={ATMOSPHERES} onChange={(v) => onChange({ atmosphere: v })} />
-                </Field>
-                <Field id={id("light")} label="Light">
-                    <Choice id={id("light")} value={test.light} options={LIGHTS} onChange={(v) => onChange({ light: v })} />
-                </Field>
+                {/* Mode กับ ISOS ก่อน (บอกประเภทการทดสอบ) แล้วค่อยเงื่อนไขอื่น */}
                 <Field id={id("mode")} label="Mode">
                     <Choice id={id("mode")} value={test.mode} options={MODES} onChange={(v) => onChange({ mode: v })} />
                 </Field>
@@ -128,6 +123,12 @@ function StabilityCard({ index, test, onChange, onRemove }: {
                             {t("Use {code}", { code: suggested })}
                         </button>
                     )}
+                </Field>
+                <Field id={id("atm")} label="Atmosphere">
+                    <Choice id={id("atm")} value={test.atmosphere} options={ATMOSPHERES} onChange={(v) => onChange({ atmosphere: v })} />
+                </Field>
+                <Field id={id("light")} label="Light">
+                    <Choice id={id("light")} value={test.light} options={LIGHTS} onChange={(v) => onChange({ light: v })} />
                 </Field>
                 <Field id={id("temp")} label="Temperature (°C)">
                     <NumInput id={id("temp")} value={one(test.temperature_c)} onChange={(r) => onChange({ temperature_c: r.value })} className={control} />
